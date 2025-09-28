@@ -191,6 +191,94 @@ export const songs: Song[] = [
       "frequencySmoothing": 0.3
     }
   }
+,
+  {
+    "id": "-m-m-ri-li-k--audio",
+    "title": "(/mɛməri/) (/liːk/)",
+    "artist": "Unknown Artist",
+    "filePath": "/performances/-m-m-ri-li-k-/audio.wav",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
+,
+  {
+    "id": "mem-audio",
+    "title": "mem",
+    "artist": "Unknown Artist",
+    "filePath": "/performances/mem/audio.wav",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
+,
+  {
+    "id": "test-audio",
+    "title": "test",
+    "artist": "Unknown Artist",
+    "filePath": "/performances/test/audio.wav",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
+,
+  {
+    "id": "debug-test-audio",
+    "title": "Debug Test",
+    "artist": "Unknown Artist",
+    "filePath": "/performances/debug-test/audio.mp3",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
 ];
 
 export function getSong(id: string): Song | undefined {

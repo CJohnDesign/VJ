@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { X, Upload, Music, Video, Image as ImageIcon, Palette } from 'lucide-react';
-import { visualizers } from '@/data/visualizers';
+import { X, Upload, Music, Video, Image as ImageIcon } from 'lucide-react';
 
 interface CreatePerformanceModalProps {
   onClose: () => void;
@@ -13,7 +12,6 @@ export default function CreatePerformanceModal({ onClose }: CreatePerformanceMod
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [videoFiles, setVideoFiles] = useState<File[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [selectedShaders, setSelectedShaders] = useState<string[]>(visualizers.map(v => v.id)); // Start with all selected
   const [isUploading, setIsUploading] = useState(false);
   const [dragStates, setDragStates] = useState({
     audio: false,
@@ -24,9 +22,6 @@ export default function CreatePerformanceModal({ onClose }: CreatePerformanceMod
   const audioInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
-
-  // Available shaders - all visualizers from the system
-  const availableShaders = visualizers;
 
   const handleAudioUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -45,22 +40,6 @@ export default function CreatePerformanceModal({ onClose }: CreatePerformanceMod
     const files = Array.from(event.target.files || []);
     const imageFiles = files.filter(file => file.type.startsWith('image/'));
     setImageFiles(prev => [...prev, ...imageFiles]);
-  };
-
-  const toggleShader = (shaderId: string) => {
-    setSelectedShaders(prev =>
-      prev.includes(shaderId)
-        ? prev.filter(id => id !== shaderId)
-        : [...prev, shaderId]
-    );
-  };
-
-  const selectAllShaders = () => {
-    setSelectedShaders(visualizers.map(v => v.id));
-  };
-
-  const clearAllShaders = () => {
-    setSelectedShaders([]);
   };
 
   const removeVideo = (index: number) => {
@@ -149,7 +128,6 @@ export default function CreatePerformanceModal({ onClose }: CreatePerformanceMod
         body: JSON.stringify({
           performanceId: result.performanceId,
           performanceName,
-          selectedShaders,
           files: result.files
         }),
       });
@@ -162,19 +140,15 @@ export default function CreatePerformanceModal({ onClose }: CreatePerformanceMod
 
       console.log('Performance created:', configResult);
 
-      alert(`Performance "${performanceName}" created successfully!`);
-
       // Close the modal first
       onClose();
 
-      // Redirect to the new performance
+      // Redirect to the new performance immediately
       if (configResult.redirectUrl) {
         window.location.href = configResult.redirectUrl;
       } else {
         // Fallback to home page if no redirect URL
-        setTimeout(() => {
-          window.location.href = '/';
-        }, 1000);
+        window.location.href = '/';
       }
 
     } catch (error) {
@@ -208,8 +182,16 @@ export default function CreatePerformanceModal({ onClose }: CreatePerformanceMod
             <input
               type="text"
               value={performanceName}
-              onChange={(e) => setPerformanceName(e.target.value)}
+              onChange={(e) => {
+                console.log('Input change:', e.target.value);
+                setPerformanceName(e.target.value);
+              }}
+              onInput={(e) => {
+                console.log('Input event:', e.currentTarget.value);
+              }}
               placeholder="Enter performance name..."
+              autoComplete="off"
+              spellCheck="false"
               className="w-full px-4 py-3 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-pink-500 focus:outline-none"
             />
           </div>
@@ -375,45 +357,22 @@ export default function CreatePerformanceModal({ onClose }: CreatePerformanceMod
             )}
           </div>
 
-          {/* Shader Selection */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <label className="block text-sm font-semibold text-white">
-                Select Shaders ({selectedShaders.length}/{availableShaders.length} selected)
-              </label>
-              <div className="flex space-x-2">
-                <button
-                  onClick={selectAllShaders}
-                  className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
-                >
-                  Select All
-                </button>
-                <button
-                  onClick={clearAllShaders}
-                  className="px-3 py-1 text-xs bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors"
-                >
-                  Clear All
-                </button>
+          {/* Empty Project Notice */}
+          <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+            <div className="flex items-start space-x-3">
+              <div className="bg-blue-500 rounded-full p-1 flex-shrink-0 mt-0.5">
+                <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
               </div>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-64 overflow-y-auto pr-2">
-              {availableShaders.map(shader => (
-                <button
-                  key={shader.id}
-                  onClick={() => toggleShader(shader.id)}
-                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                    selectedShaders.includes(shader.id)
-                      ? 'border-pink-500 bg-pink-500/20 text-pink-200'
-                      : 'border-gray-600 bg-gray-800 text-gray-300 hover:border-gray-500'
-                  }`}
-                >
-                  <Palette className="mx-auto mb-1" size={16} />
-                  <div className="text-xs font-medium">{shader.name}</div>
-                  <div className="text-xs text-gray-400 mt-1 opacity-75">
-                    {shader.category}
-                  </div>
-                </button>
-              ))}
+              <div>
+                <h3 className="text-sm font-semibold text-blue-200 mb-1">Fresh Start Project</h3>
+                <p className="text-xs text-blue-300 leading-relaxed">
+                  Your new performance will start completely empty with no pre-configured visual layers,
+                  effects, or transitions. This gives you full creative control to build exactly what you want.
+                  You'll add shaders, effects, and customize everything through the performance interface.
+                </p>
+              </div>
             </div>
           </div>
 

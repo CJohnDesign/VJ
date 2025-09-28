@@ -301,16 +301,6 @@ export const visualizers: Visualizer[] = [
     "description": "Highly volume-reactive transparent bubbles with multi-dimensional responses"
   },
   {
-    "id": "bubbles-03",
-    "name": "Volume Bubbles",
-    "shaderPath": "/shaders/bubbles-03.frag",
-    "category": "organic",
-    "style": ["fluid", "cellular", "volume-reactive", "transparent"],
-    "defaultSettings": { "opacity": 0.5, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
-    "blendMode": "add",
-    "description": "Highly volume-reactive transparent bubbles with multi-dimensional responses"
-  },
-  {
     "id": "bubbles-04",
     "name": "Vocal Opening",
     "shaderPath": "/shaders/bubbles-04.frag",

@@ -7,26 +7,20 @@ A real-time visual performance application built with Next.js, featuring multi-l
 - **Multi-Layer Shader System**: Mix 3-9 shader layers per performance setup
 - **Real-Time Audio Analysis**: Reactive visuals that respond to microphone input
 - **Live Keyboard Controls**: Instant mixing and effects with keyboard shortcuts
-- **Performance Presets**: Pre-configured setups for different musical styles
+- **Custom Performance Creation**: Build your own unique setups from scratch
 - **WebGL Shaders**: High-performance GLSL fragment shaders
 - **Responsive Design**: Works on various screen sizes and devices
 
-## 🚀 Performance Setups
+## 🚀 Creating Performances
 
-### 1. Retro Synthwave
-- **Style**: Synthwave / Retro
-- **Shaders**: Neon Grid, Pulsing Orbs, Horizon Lines, Glitch Effect
-- **Perfect for**: 80s synthwave, retrowave, outrun music
+### Fresh Start Approach
+Every new performance starts completely empty with:
+- **No pre-configured visual layers** - add exactly what you want
+- **No default effects or transitions** - build your own style
+- **Minimal color palette** - customize to match your vision
+- **Clean slate** - full creative control from the ground up
 
-### 2. Bass Drop Zone
-- **Style**: Electronic / Bass Heavy
-- **Shaders**: Reaction Diffusion, Concentric Orbs, Bass Visualizer, Intense Glitch, Energy Waves
-- **Perfect for**: Dubstep, drum & bass, trap music
-
-### 3. Chill Ambient
-- **Style**: Ambient / Chill
-- **Shaders**: Organic Flow, Soft Particles, Gentle Waves, Aurora Effect
-- **Perfect for**: Ambient, chillout, downtempo music
+This approach ensures no unwanted boilerplate code and gives you complete freedom to create unique visual experiences.
 
 ## 🎹 Keyboard Controls
 
@@ -155,35 +149,19 @@ uniform float u_colorShift;    // Color phase shift
 
 ## 🔧 Customization
 
-### Adding New Performance Setups
+### Creating New Performances
 
-Edit `src/data/performances.ts` to add new setups:
+1. **Use the Create Performance Modal** in the web interface to upload your audio and media files
+2. **Start with an empty canvas** - no pre-configured effects or layers
+3. **Add visual layers during the performance** using the live interface
+4. **Customize everything** - colors, effects, transitions, and audio responsiveness
+5. **Save your configurations** as you build your unique setup
 
-```typescript
-{
-  id: 'my-custom-setup',
-  name: 'My Custom Performance',
-  description: 'Description of the visual style',
-  style: 'Musical Genre',
-  shaderLayers: [
-    {
-      shaderPath: '/shaders/my-shader.frag',
-      name: 'My Effect',
-      defaultActive: true,
-      keyBinding: '1',
-      blendMode: 'screen',
-      defaultSettings: {
-        opacity: 0.8,
-        speed: 1.0,
-        intensity: 1.2,
-        colorShift: 0.0
-      }
-    }
-    // Add more layers...
-  ],
-  // Configure audio and transitions...
-}
-```
+New performances automatically start fresh with:
+- Empty visualizer layers array
+- Minimal color palette (white/black)
+- No transition presets
+- Clean audio configuration
 
 ### Modifying Audio Analysis
 

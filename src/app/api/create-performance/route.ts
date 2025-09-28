@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, readFile } from 'fs/promises';
 import { join } from 'path';
-import { generateCompleteVisualizerLayers } from '@/data/performances';
+import { generateEmptyVisualizerLayers } from '@/data/performances';
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,45 +9,26 @@ export async function POST(request: NextRequest) {
     const {
       performanceId,
       performanceName,
-      selectedShaders,
       files
     } = body;
 
     // Create song ID for the performance
     const songId = `${performanceId}-audio`;
 
-    // Use either selected shaders or all shaders if none selected
-    const visualizerLayers = selectedShaders && selectedShaders.length > 0
-      ? selectedShaders.map((shaderId: string, index: number) => {
-          const keyBindings = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
-          return {
-            visualizerId: shaderId,
-            keyBinding: keyBindings[index] || `${index + 1}`,
-            defaultActive: index === 0,
-            customSettings: { intensity: 1.0, opacity: 0.8, speed: 1.0, colorShift: 0.0 }
-          };
-        })
-      : 'generateCompleteVisualizerLayers()'; // Call the function in the generated code
+    // Create empty visualizer layers - users will add their own
+    const visualizerLayers = generateEmptyVisualizerLayers(); // Start with empty layers
 
-    // Prepare new performance entry
+    // Prepare new performance entry - minimal configuration
     const newPerformance = `  {
     id: '${performanceId}',
     name: '${performanceName}',
-    description: 'Custom performance with uploaded audio and media',
+    description: 'Empty performance - add your own visual layers and effects',
     style: 'Custom',
     previewImage: '${files.videos?.[0] || files.images?.[0] || '/images/previews/chill-ambient.jpg'}',
     songs: ['${songId}'],
-    visualizerLayers: ${typeof visualizerLayers === 'string' ? visualizerLayers : JSON.stringify(visualizerLayers, null, 4).replace(/"/g, "'").replace(/\n/g, '\n    ')},
-    colorPalette: ['#ff0040', '#0040ff', '#40ff00', '#ff4000', '#8040ff'],
-    transitionPresets: [
-      {
-        name: 'Smooth Build',
-        keyBinding: 'ArrowUp',
-        duration: 3000,
-        type: 'fade',
-        targetLayers: ['1', '2', '3']
-      }
-    ]${files.videos?.length > 0 || files.images?.length > 0 ? `,
+    visualizerLayers: ${JSON.stringify(visualizerLayers)},
+    colorPalette: ['#ffffff', '#000000'], // Minimal palette - users can customize
+    transitionPresets: [] // Empty - users will create their own${files.videos?.length > 0 || files.images?.length > 0 ? `,
     backgroundMedia: {
       videos: [${files.videos?.map((v: string) => `'${v}'`).join(', ') || ''}],
       images: [${files.images?.map((i: string) => `'${i}'`).join(', ') || ''}]
@@ -85,8 +66,13 @@ export async function POST(request: NextRequest) {
     if (performancesContent.includes(`id: '${performanceId}'`)) {
       console.log(`Performance ${performanceId} already exists, skipping performances.ts update`);
     } else {
-      // Find the last closing bracket of the array
-      const lastBracketIndex = performancesContent.lastIndexOf('];');
+      // Find the closing bracket of the performanceSetups array specifically
+      const arrayEndPattern = /export const performanceSetups[\s\S]*?\n\];/;
+      const match = performancesContent.match(arrayEndPattern);
+      if (!match) {
+        throw new Error('Could not find performanceSetups array');
+      }
+      const lastBracketIndex = match.index + match[0].lastIndexOf('];');
       if (lastBracketIndex === -1) {
         throw new Error('Could not find performances array closing bracket');
       }

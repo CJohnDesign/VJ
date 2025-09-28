@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { Settings, Play, Music, Palette, Plus, Edit3, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { getAllPerformanceSetups } from '@/data/performances';
+import { getAllPerformanceSetups, PerformanceSetup } from '@/data/performances';
 import { songs } from '@/data/songs';
 import { visualizers } from '@/data/visualizers';
+import EditPerformanceModal from '@/components/EditPerformanceModal';
 
 type ActiveTab = 'performances' | 'songs' | 'visualizers';
 
@@ -14,6 +15,7 @@ export default function AdminPage() {
   const [performances, setPerformances] = useState(getAllPerformanceSetups());
   const [songsData, setSongsData] = useState(songs);
   const [visualizersData, setVisualizersData] = useState(visualizers);
+  const [editingPerformance, setEditingPerformance] = useState<PerformanceSetup | null>(null);
 
   // Delete functions
   const deletePerformance = async (id: string) => {
@@ -22,21 +24,25 @@ export default function AdminPage() {
     }
 
     try {
-      const response = await fetch(`/api/performances/${id}`, {
+      const response = await fetch('/api/delete-performance', {
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ performanceId: id }),
       });
 
       const result = await response.json();
 
       if (response.ok) {
         setPerformances(prev => prev.filter(p => p.id !== id));
-        alert(`Performance "${id}" deleted successfully`);
+        // Refresh page to ensure file system changes are reflected
+        setTimeout(() => window.location.reload(), 500);
       } else {
-        alert(`Failed to delete performance: ${result.error}`);
+        console.error('Failed to delete performance:', result.error);
       }
     } catch (error) {
       console.error('Delete error:', error);
-      alert('Failed to delete performance');
     }
   };
 
@@ -206,7 +212,7 @@ export default function AdminPage() {
                     <Link href={`/performance/${performance.id}`}>
                       <ActionButton onClick={() => {}} icon={Play} />
                     </Link>
-                    <ActionButton onClick={() => alert('Edit functionality coming soon')} icon={Edit3} />
+                    <ActionButton onClick={() => setEditingPerformance(performance)} icon={Edit3} />
                     <ActionButton onClick={() => deletePerformance(performance.id)} icon={Trash2} variant="danger" />
                   </div>
                 </div>
@@ -294,6 +300,18 @@ export default function AdminPage() {
           </div>
         )}
       </div>
+
+      {/* Edit Performance Modal */}
+      {editingPerformance && (
+        <EditPerformanceModal
+          performance={editingPerformance}
+          onClose={() => setEditingPerformance(null)}
+          onSave={() => {
+            // Reload performances after save
+            window.location.reload();
+          }}
+        />
+      )}
     </div>
   );
 }
