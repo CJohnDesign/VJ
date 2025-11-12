@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AudioAnalyzer } from '@/lib/AudioAnalyzer';
 import { Song, songs } from '@/data/songs';
 import { Play, Pause, Square, Volume2, Clock } from 'lucide-react';
@@ -16,6 +16,8 @@ export default function AudioControls({ audioAnalyzer, availableSongs }: AudioCo
   const [volume, setVolume] = useState(0.8);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   // Get songs that are available for this performance
   const performanceSongs = songs.filter(song => availableSongs.includes(song.id));
@@ -92,6 +94,32 @@ export default function AudioControls({ audioAnalyzer, availableSongs }: AudioCo
     }
   };
 
+  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!audioAnalyzer || !progressRef.current || duration === 0) return;
+
+    const rect = progressRef.current.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const percentage = clickX / rect.width;
+    const newTime = percentage * duration;
+
+    audioAnalyzer.seek(newTime);
+  };
+
+  const handleProgressMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    setIsDragging(true);
+    handleSeek(e);
+  };
+
+  const handleProgressMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isDragging) {
+      handleSeek(e);
+    }
+  };
+
+  const handleProgressMouseUp = () => {
+    setIsDragging(false);
+  };
+
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
@@ -101,19 +129,13 @@ export default function AudioControls({ audioAnalyzer, availableSongs }: AudioCo
   const currentSongData = songs.find(s => s.id === currentSong);
 
   return (
-    <div className="bg-gray-900/60 backdrop-blur-sm rounded-xl border border-gray-800 p-4 text-white">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-gray-300">Audio</h3>
-        <div className={`w-1.5 h-1.5 rounded-full ${audioAnalyzer?.active ? 'bg-gray-400' : 'bg-gray-600'}`} />
-      </div>
-
+    <div className="space-y-3">
       {/* Song Selection */}
-      <div className="mb-4">
+      <div>
         <select
           value={currentSong}
           onChange={(e) => handleSongChange(e.target.value)}
-          className="w-full bg-gray-800/50 border border-gray-700/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gray-600 transition-colors"
+          className="w-full bg-gray-700/50 border border-gray-600/50 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
         >
           <option value="">Select track...</option>
           {performanceSongs.map((song) => (
@@ -126,59 +148,71 @@ export default function AudioControls({ audioAnalyzer, availableSongs }: AudioCo
 
       {/* Current Song Info */}
       {currentSongData && (
-        <div className="mb-4 p-3 bg-gray-800/30 rounded-lg">
-          <div className="text-sm text-white mb-1">{currentSongData.title}</div>
+        <div className="bg-gray-700/30 rounded-md p-3">
+          <div className="text-sm font-medium text-white">{currentSongData.title}</div>
           <div className="text-xs text-gray-400 mb-2">{currentSongData.artist}</div>
-          <div className="flex gap-1.5 text-xs">
-            <span className="bg-gray-700/50 text-gray-300 px-2 py-0.5 rounded text-xs">{currentSongData.genre}</span>
+          <div className="flex gap-1.5">
+            <span className="bg-gray-600/60 text-gray-300 px-2 py-0.5 rounded text-xs">{currentSongData.genre}</span>
             {currentSongData.bpm && (
-              <span className="bg-gray-700/50 text-gray-300 px-2 py-0.5 rounded text-xs">{currentSongData.bpm}bpm</span>
+              <span className="bg-gray-600/60 text-gray-300 px-2 py-0.5 rounded text-xs">{currentSongData.bpm}bpm</span>
             )}
           </div>
         </div>
       )}
 
-      {/* Playback Controls */}
-      {currentSong ? (
-        <div className="space-y-4">
-          {/* Transport Controls */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handlePlay}
-              disabled={!audioAnalyzer}
-              className="flex items-center justify-center w-10 h-10 bg-white text-black rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-            </button>
-            <button
-              onClick={handleStop}
-              disabled={!audioAnalyzer}
-              className="flex items-center justify-center w-10 h-10 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Square size={16} />
-            </button>
+      {/* Transport Controls */}
+      {currentSong && (
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handlePlay}
+            disabled={!audioAnalyzer}
+            className="flex items-center justify-center w-12 h-12 bg-white text-black rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+          >
+            {isPlaying ? <Pause size={18} /> : <Play size={18} />}
+          </button>
+          <button
+            onClick={handleStop}
+            disabled={!audioAnalyzer}
+            className="flex items-center justify-center w-12 h-12 bg-gray-600 text-gray-200 rounded-lg hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Square size={18} />
+          </button>
 
-            {/* Time Display */}
-            <div className="flex items-center gap-1 ml-auto text-xs text-gray-400">
-              <Clock size={12} />
-              <span>{formatTime(currentTime)}</span>
-              {duration > 0 && <span>/ {formatTime(duration)}</span>}
+          {/* Time Display */}
+          <div className="flex items-center gap-1 ml-auto">
+            <Clock size={14} className="text-gray-400" />
+            <span className="text-sm text-gray-300 font-mono">{formatTime(currentTime)}</span>
+            {duration > 0 && <span className="text-sm text-gray-500 font-mono">/ {formatTime(duration)}</span>}
+          </div>
+        </div>
+      )}
+
+      {/* Scrubber Timeline */}
+      {currentSong && duration > 0 && (
+        <div className="space-y-2">
+          <div
+            ref={progressRef}
+            className="relative bg-gray-700 h-2 rounded-full overflow-hidden cursor-pointer group"
+            onMouseDown={handleProgressMouseDown}
+            onMouseMove={handleProgressMouseMove}
+            onMouseUp={handleProgressMouseUp}
+            onMouseLeave={handleProgressMouseUp}
+          >
+            <div
+              className="bg-gradient-to-r from-blue-500 to-purple-500 h-full transition-all duration-75 relative"
+              style={{ width: `${(currentTime / duration) * 100}%` }}
+            >
+              <div className="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </div>
+        </div>
+      )}
 
-          {/* Progress Bar */}
-          {duration > 0 && (
-            <div className="bg-gray-800 h-1 rounded-full overflow-hidden">
-              <div
-                className="bg-white h-full transition-all duration-75"
-                style={{ width: `${(currentTime / duration) * 100}%` }}
-              />
-            </div>
-          )}
-
-          {/* Volume Control */}
-          <div className="flex items-center gap-2">
-            <Volume2 size={14} className="text-gray-400" />
+      {/* Volume Control */}
+      {currentSong && (
+        <div className="flex items-center gap-3">
+          <Volume2 size={16} className="text-gray-400" />
+          <div className="flex-1 relative">
             <input
               type="range"
               min="0"
@@ -186,13 +220,15 @@ export default function AudioControls({ audioAnalyzer, availableSongs }: AudioCo
               step="0.05"
               value={volume}
               onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-              className="flex-1 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+              className="w-full h-2 bg-gray-700 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm"
             />
-            <span className="text-xs text-gray-400 w-8 text-right">{Math.round(volume * 100)}</span>
           </div>
+          <span className="text-sm text-gray-400 w-8 text-right font-mono">{Math.round(volume * 100)}</span>
         </div>
-      ) : (
-        <div className="text-center py-8 text-gray-500">
+      )}
+
+      {!currentSong && (
+        <div className="text-center py-6 text-gray-500">
           <div className="text-sm">No track selected</div>
         </div>
       )}

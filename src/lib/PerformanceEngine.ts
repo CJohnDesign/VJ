@@ -10,6 +10,12 @@ export interface ShaderLayer {
   canvas: HTMLCanvasElement;
   visualizer: Visualizer;
   keyBinding: string;
+  customSettings?: {
+    opacity: number;
+    speed: number;
+    intensity: number;
+    colorShift: number;
+  };
 }
 
 export class PerformanceEngine {
@@ -54,7 +60,7 @@ export class PerformanceEngine {
   async addVisualizerLayer(
     visualizerId: string,
     keyBinding: string,
-    customSettings?: Partial<{ opacity: number; speed: number; intensity: number; colorShift: number }>,
+    customSettings?: Partial<{ opacity: number; speed: number; intensity: number; colorShift: number; blendMode: string }>,
     index?: number
   ): Promise<number> {
     const visualizer = getVisualizer(visualizerId);
@@ -87,7 +93,11 @@ export class PerformanceEngine {
     await engine.loadShader(visualizer.shaderPath);
 
     // Apply custom settings or defaults
-    const settings = { ...visualizer.defaultSettings, ...customSettings };
+    const settings = {
+      ...visualizer.defaultSettings,
+      ...customSettings,
+      blendMode: customSettings?.blendMode || visualizer.blendMode
+    };
     engine.setOpacity(settings.opacity);
     engine.setSpeed(settings.speed);
     engine.setIntensity(settings.intensity);
@@ -95,14 +105,15 @@ export class PerformanceEngine {
 
     // Set blend mode and z-index
     canvas.style.zIndex = '10'; // Above background layer
-    canvas.style.mixBlendMode = visualizer.blendMode;
+    canvas.style.mixBlendMode = settings.blendMode as any;
 
     const layer: ShaderLayer = {
       engine,
       isActive: false,
       canvas,
       visualizer,
-      keyBinding
+      keyBinding,
+      customSettings: settings
     };
 
     if (index !== undefined && index < this.layers.length) {
@@ -238,40 +249,46 @@ export class PerformanceEngine {
     if (index >= 0 && index < this.layers.length) {
       const layer = this.layers[index];
       layer.isActive = !layer.isActive;
+
+      // Remove any existing transition
+      layer.canvas.style.transition = 'none';
+
+      // Hard toggle opacity
       layer.canvas.style.opacity = layer.isActive ? '1' : '0';
     }
   }
 
-  async fadeLayer(index: number): Promise<void> {
+  fadeLayer(index: number): void {
     if (index >= 0 && index < this.layers.length) {
       const layer = this.layers[index];
 
-      // Calculate fade duration based on BPM (similar to video transitions)
-      let fadeDuration = 1000; // Default 1 second
+      // Simple 1 second fade
+      const fadeDuration = 1000;
 
-      try {
-        const currentSongId = this.audioAnalyzer.currentSongId;
-        if (currentSongId) {
-          const { getSong } = await import('@/data/songs');
-          const song = getSong(currentSongId);
-          const bpm = song?.bpm || 120;
-          fadeDuration = (60000 / bpm) * 2; // 2 beats
-        }
-      } catch (error) {
-        console.warn('Could not get BPM for fade timing, using default');
+      // Determine target opacity based on current opacity
+      const currentOpacity = parseFloat(layer.canvas.style.opacity || '0');
+      const targetOpacity = currentOpacity > 0 ? 0 : 1;
+
+      // If fading in, set isActive immediately
+      // If fading out, keep isActive true until fade completes
+      if (targetOpacity > 0) {
+        layer.isActive = true;
       }
-
-      // Toggle the active state
-      const targetActive = !layer.isActive;
-      layer.isActive = targetActive;
 
       // Set up CSS transition
       layer.canvas.style.transition = `opacity ${fadeDuration}ms ease-in-out`;
 
       // Start the fade
-      layer.canvas.style.opacity = targetActive ? '1' : '0';
+      layer.canvas.style.opacity = targetOpacity.toString();
 
-      console.log(`Fading layer ${index + 1} ${targetActive ? 'in' : 'out'} over ${fadeDuration}ms`);
+      // Only turn off isActive after fade out completes
+      if (targetOpacity === 0) {
+        setTimeout(() => {
+          layer.isActive = false;
+        }, fadeDuration);
+      }
+
+      console.log(`Fading layer ${index + 1} ${targetOpacity > 0 ? 'in' : 'out'} over ${fadeDuration}ms`);
     }
   }
 
@@ -419,7 +436,10 @@ export class PerformanceEngine {
       }
 
       this.layers.forEach(layer => {
-        if (layer.isActive && !this.blackoutActive) {
+        // Always render if opacity > 0, regardless of isActive state
+        // This ensures animations continue during fade transitions
+        const opacity = parseFloat(layer.canvas.style.opacity || '0');
+        if ((layer.isActive || opacity > 0) && !this.blackoutActive) {
           layer.engine.render(audioData);
         }
       });
@@ -535,5 +555,83 @@ export class PerformanceEngine {
 
   getKeyBindings() {
     return this.keyboardController.getBindings();
+  }
+
+  getLayerStates(): boolean[] {
+    return this.layers.map(layer => layer.isActive);
+  }
+
+  getCurrentMediaIndex(): number {
+    return this.videoBackgroundLayer?.getCurrentIndex() ?? -1;
+  }
+
+  clearAllLayers(): void {
+    this.layers.forEach(layer => {
+      layer.engine.dispose();
+      if (layer.canvas.parentNode) {
+        layer.canvas.parentNode.removeChild(layer.canvas);
+      }
+    });
+    this.layers = [];
+    // Clear keyboard bindings for layers
+    this.keyboardController.clearLayerBindings();
+  }
+
+  rebuildKeyboardBindings(): void {
+    // Clear existing layer bindings
+    this.keyboardController.clearLayerBindings();
+
+    // Add bindings for current layers
+    this.layers.forEach((layer, index) => {
+      this.keyboardController.addLayerBinding(layer.keyBinding, index);
+    });
+  }
+
+  getLayers(): ShaderLayer[] {
+    return [...this.layers];
+  }
+
+  updateLayerSettings(
+    index: number,
+    settings: Partial<{ opacity: number; speed: number; intensity: number; colorShift: number; blendMode: string }>
+  ): void {
+    if (index >= 0 && index < this.layers.length) {
+      const layer = this.layers[index];
+
+      if (settings.opacity !== undefined) {
+        layer.engine.setOpacity(settings.opacity);
+        if (layer.customSettings) {
+          layer.customSettings.opacity = settings.opacity;
+        }
+      }
+
+      if (settings.speed !== undefined) {
+        layer.engine.setSpeed(settings.speed);
+        if (layer.customSettings) {
+          layer.customSettings.speed = settings.speed;
+        }
+      }
+
+      if (settings.intensity !== undefined) {
+        layer.engine.setIntensity(settings.intensity);
+        if (layer.customSettings) {
+          layer.customSettings.intensity = settings.intensity;
+        }
+      }
+
+      if (settings.colorShift !== undefined) {
+        layer.engine.setColorShift(settings.colorShift);
+        if (layer.customSettings) {
+          layer.customSettings.colorShift = settings.colorShift;
+        }
+      }
+
+      if (settings.blendMode !== undefined) {
+        layer.canvas.style.mixBlendMode = settings.blendMode as any;
+        if (layer.customSettings) {
+          layer.customSettings.blendMode = settings.blendMode;
+        }
+      }
+    }
   }
 }

@@ -220,6 +220,15 @@ export class AudioAnalyzer {
     return 0;
   }
 
+  seek(time: number): void {
+    if (this.audioElement && this.currentSource === 'file') {
+      const duration = this.getDuration();
+      if (duration > 0) {
+        this.audioElement.currentTime = Math.max(0, Math.min(time, duration));
+      }
+    }
+  }
+
   isPlaying(): boolean {
     if (this.audioElement && this.currentSource === 'file') {
       return !this.audioElement.paused;

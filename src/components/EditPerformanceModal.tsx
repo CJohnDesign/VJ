@@ -10,9 +10,10 @@ interface EditPerformanceModalProps {
   performance: PerformanceSetup;
   onClose: () => void;
   onSave: () => void;
+  engine?: any; // PerformanceEngine instance for live updates
 }
 
-export default function EditPerformanceModal({ performance, onClose, onSave }: EditPerformanceModalProps) {
+export default function EditPerformanceModal({ performance, onClose, onSave, engine }: EditPerformanceModalProps) {
   const [name, setName] = useState(performance.name);
   const [description, setDescription] = useState(performance.description);
   const [style, setStyle] = useState(performance.style);
@@ -55,6 +56,11 @@ export default function EditPerformanceModal({ performance, onClose, onSave }: E
     const updated = [...selectedShaders];
     updated[index] = { ...updated[index], ...settings };
     setSelectedShaders(updated);
+
+    // Apply changes to live engine if available
+    if (engine && settings.customSettings) {
+      engine.updateLayerSettings(index, settings.customSettings);
+    }
   };
 
   const handleAddSong = (songId: string) => {
@@ -200,7 +206,7 @@ export default function EditPerformanceModal({ performance, onClose, onSave }: E
                     <span className="text-xs bg-purple-600 px-2 py-1 rounded">{layer.keyBinding}</span>
                     <div className="flex-1">
                       <div className="font-medium text-white">{viz?.name || layer.visualizerId}</div>
-                      <div className="flex gap-4 mt-2 text-xs">
+                      <div className="flex gap-4 mt-2 text-xs flex-wrap">
                         <label className="flex items-center gap-1">
                           <span className="text-gray-400">Opacity:</span>
                           <input
@@ -242,6 +248,33 @@ export default function EditPerformanceModal({ performance, onClose, onSave }: E
                             step="0.1"
                             className="w-16 px-2 py-1 bg-gray-700 rounded"
                           />
+                        </label>
+                        <label className="flex items-center gap-1">
+                          <span className="text-gray-400">Blend:</span>
+                          <select
+                            value={layer.customSettings?.blendMode || 'screen'}
+                            onChange={(e) => handleUpdateShaderSettings(index, {
+                              customSettings: { ...layer.customSettings, blendMode: e.target.value }
+                            })}
+                            className="px-2 py-1 bg-gray-700 rounded"
+                          >
+                            <option value="normal">Normal</option>
+                            <option value="screen">Screen</option>
+                            <option value="multiply">Multiply</option>
+                            <option value="overlay">Overlay</option>
+                            <option value="lighten">Lighten</option>
+                            <option value="darken">Darken</option>
+                            <option value="color-dodge">Color Dodge</option>
+                            <option value="color-burn">Color Burn</option>
+                            <option value="hard-light">Hard Light</option>
+                            <option value="soft-light">Soft Light</option>
+                            <option value="difference">Difference</option>
+                            <option value="exclusion">Exclusion</option>
+                            <option value="hue">Hue</option>
+                            <option value="saturation">Saturation</option>
+                            <option value="color">Color</option>
+                            <option value="luminosity">Luminosity</option>
+                          </select>
                         </label>
                         <label className="flex items-center gap-1">
                           <span className="text-gray-400">Key:</span>

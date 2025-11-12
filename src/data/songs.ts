@@ -22,7 +22,7 @@ export const songs: Song[] = [
   {
     "id": "strides",
     "title": "Strides",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/audio/Strides.wav",
     "duration": 180,
     "bpm": 85,
@@ -67,7 +67,7 @@ export const songs: Song[] = [
   {
     "id": "sum-audio",
     "title": "Sum",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/sum/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -88,7 +88,7 @@ export const songs: Song[] = [
   {
     "id": "fez-midnight-caravan-audio",
     "title": "Fez Midnight Caravan",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/fez-midnight-caravan/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -109,7 +109,7 @@ export const songs: Song[] = [
   {
     "id": "summer-cruise-audio",
     "title": "Summer Cruise",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/summer-cruise/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -130,7 +130,7 @@ export const songs: Song[] = [
   {
     "id": "signal-drift-audio",
     "title": "Signal Drift",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/signal-drift/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -151,7 +151,7 @@ export const songs: Song[] = [
   {
     "id": "b-audio",
     "title": "Bubble Rhythm",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/b/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -173,7 +173,7 @@ export const songs: Song[] = [
   {
     "id": "solar-compass-audio",
     "title": "Solar Compass",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/solar-compass/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -195,7 +195,7 @@ export const songs: Song[] = [
   {
     "id": "-m-m-ri-li-k--audio",
     "title": "(/mɛməri/) (/liːk/)",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/-m-m-ri-li-k-/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -217,7 +217,7 @@ export const songs: Song[] = [
   {
     "id": "mem-audio",
     "title": "mem",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/mem/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -239,7 +239,7 @@ export const songs: Song[] = [
   {
     "id": "test-audio",
     "title": "test",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/test/audio.wav",
     "duration": 180,
     "bpm": 120,
@@ -261,8 +261,96 @@ export const songs: Song[] = [
   {
     "id": "debug-test-audio",
     "title": "Debug Test",
-    "artist": "Unknown Artist",
+    "artist": "v4gn3r",
     "filePath": "/performances/debug-test/audio.mp3",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
+,
+  {
+    "id": "entropy-gradient-audio",
+    "title": "ENTROPY GRADIENT",
+    "artist": "v4gn3r",
+    "filePath": "/performances/entropy-gradient/audio.wav",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
+,
+  {
+    "id": "-frequency-archaeology--audio",
+    "title": "⟲⟳⟲⟳ FREQUENCY ARCHAEOLOGY ⟳⟲⟳⟲",
+    "artist": "v4gn3r",
+    "filePath": "/performances/-frequency-archaeology-/audio.wav",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
+,
+  {
+    "id": "waves-align-audio",
+    "title": "Waves Align",
+    "artist": "Unknown Artist",
+    "filePath": "/performances/waves-align/audio.wav",
+    "duration": 180,
+    "bpm": 120,
+    "genre": "Custom",
+    "energy": "medium",
+    "mood": [
+      "custom",
+      "uploaded"
+    ],
+    "audioConfig": {
+      "bassResponsiveness": 1.0,
+      "midResponsiveness": 1.0,
+      "trebleResponsiveness": 1.0,
+      "volumeThreshold": 0.1,
+      "frequencySmoothing": 0.3
+    }
+  }
+,
+  {
+    "id": "server-crash-audio",
+    "title": "Server Crash",
+    "artist": "Unknown Artist",
+    "filePath": "/performances/server-crash/audio.wav",
     "duration": 180,
     "bpm": 120,
     "genre": "Custom",

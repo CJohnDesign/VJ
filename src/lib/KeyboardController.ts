@@ -34,12 +34,12 @@ export class KeyboardController {
         shaderIndex: i - 1
       });
 
-      // Fade toggle with Ctrl
-      this.bindings.set(`Ctrl+${i}`, {
+      // Fade toggle with Shift
+      this.bindings.set(`Shift+${i}`, {
         key: i.toString(),
         action: 'fadeLayer',
         shaderIndex: i - 1,
-        modifiers: { ctrl: true }
+        modifiers: { shift: true }
       });
     }
 
@@ -49,11 +49,11 @@ export class KeyboardController {
       action: 'toggleLayer',
       shaderIndex: 9
     });
-    this.bindings.set('Ctrl+0', {
+    this.bindings.set('Shift+0', {
       key: '0',
       action: 'fadeLayer',
       shaderIndex: 9,
-      modifiers: { ctrl: true }
+      modifiers: { shift: true }
     });
 
     this.bindings.set('-', {
@@ -61,11 +61,11 @@ export class KeyboardController {
       action: 'toggleLayer',
       shaderIndex: 10
     });
-    this.bindings.set('Ctrl+-', {
+    this.bindings.set('Shift+-', {
       key: '-',
       action: 'fadeLayer',
       shaderIndex: 10,
-      modifiers: { ctrl: true }
+      modifiers: { shift: true }
     });
 
     // Add binding for the 12th shader (clouds) on = key
@@ -74,11 +74,11 @@ export class KeyboardController {
       action: 'toggleLayer',
       shaderIndex: 11
     });
-    this.bindings.set('Ctrl+=', {
+    this.bindings.set('Shift+=', {
       key: '=',
       action: 'fadeLayer',
       shaderIndex: 11,
-      modifiers: { ctrl: true }
+      modifiers: { shift: true }
     });
 
     // Video/Image switching keys in order: t,y,u,i,o,p,g,h,j,k,l,b,n,m
@@ -129,9 +129,7 @@ export class KeyboardController {
     this.bindings.set('v', { key: 'v', action: 'visualizer' });
     // Removed: y, u, i, o, p, g, h, j, k, l, b, n, m (now media keys)
 
-    // Scene presets
-    this.bindings.set('ArrowUp', { key: 'ArrowUp', action: 'buildUp' });
-    this.bindings.set('ArrowDown', { key: 'ArrowDown', action: 'breakdown' });
+    // Scene presets - removed ArrowUp (buildUp) and ArrowDown (breakdown)
     this.bindings.set('ArrowLeft', { key: 'ArrowLeft', action: 'previousScene' });
     this.bindings.set('ArrowRight', { key: 'ArrowRight', action: 'nextScene' });
 
@@ -147,6 +145,8 @@ export class KeyboardController {
     document.addEventListener('keydown', (event) => {
       if (event.repeat) return;
 
+      // Use event.code to get physical key, not shifted character
+      const code = event.code;
       const key = event.key;
       this.pressedKeys.add(key);
 
@@ -154,43 +154,45 @@ export class KeyboardController {
       const isShift = event.shiftKey;
       const isAlt = event.altKey;
       const isCtrl = event.ctrlKey;
+      const isCmd = event.metaKey; // Command key on Mac
 
-      let bindingKey = key;
       let binding: KeyBinding | undefined;
 
-      // Check for Ctrl + media keys for fade transitions
+      // IMPORTANT: Always allow system shortcuts with Cmd (metaKey)
+      if (isCmd) {
+        // Never interfere with Cmd combinations - let system handle them
+        return;
+      }
+
+      // Map physical number key codes to logical keys
+      const numberCodeMap: Record<string, string> = {
+        'Digit1': '1', 'Digit2': '2', 'Digit3': '3', 'Digit4': '4', 'Digit5': '5',
+        'Digit6': '6', 'Digit7': '7', 'Digit8': '8', 'Digit9': '9', 'Digit0': '0',
+        'Minus': '-', 'Equal': '='
+      };
+
       const mediaKeys = ['t', 'y', 'u', 'i', 'o', 'p', 'g', 'h', 'j', 'k', 'l', 'b', 'n', 'm'];
-      const numberKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
+      const numberKey = numberCodeMap[code];
 
-      if (isCtrl && (mediaKeys.includes(key) || numberKeys.includes(key))) {
-        // Handle media keys
-        if (mediaKeys.includes(key)) {
-          // Allow browser shortcuts for common keys, but override for media keys
-          const commonBrowserKeys = ['t', 'n', 'w', 'l', 'd', 'f', 's', 'p'];
-
-          if (commonBrowserKeys.includes(key.toLowerCase())) {
-            // For browser shortcut keys, only override if it's a media key we specifically want
-            // Let r (refresh) always work
-            if (key === 'r' || key === 'R') {
-              return;
-            }
-            // For other browser keys, we'll take control for fade transitions
-          }
-        }
-
-        bindingKey = `Ctrl+${key}`;
-        binding = this.bindings.get(bindingKey);
+      // Check for Shift + number keys for shader fade
+      if (isShift && numberKey) {
+        binding = this.bindings.get(`Shift+${numberKey}`);
+        console.log(`Checking Shift+${numberKey}:`, binding);
+      } else if (isCtrl && !isCmd && mediaKeys.includes(key)) {
+        // Handle fade transitions with Ctrl (not Cmd) for media keys
+        binding = this.bindings.get(`Ctrl+${key}`);
         console.log(`Checking Ctrl+${key}:`, binding);
-      } else if (isCtrl) {
-        // Allow other Ctrl combinations to work normally
-        if (key === 'r' || key === 'R') {
-          return; // Allow refresh
+      } else if (isCtrl && !isCmd) {
+        // Allow Ctrl+R for refresh and other browser shortcuts
+        const allowedCtrlKeys = ['r', 'R'];
+        if (allowedCtrlKeys.includes(key)) {
+          return;
         }
-        // For other Ctrl combinations not in our media keys or number keys, let browser handle
+        // For other Ctrl combinations not in our specific lists, let browser handle
         return;
       } else {
-        // Regular key binding
-        binding = this.bindings.get(key);
+        // Regular key binding - use numberKey if available, otherwise use key
+        binding = this.bindings.get(numberKey || key);
         if (key === ' ') {
           console.log('Space key pressed:', binding);
         } else if (mediaKeys.includes(key)) {
@@ -233,6 +235,34 @@ export class KeyboardController {
 
   removeBinding(key: string): void {
     this.bindings.delete(key);
+  }
+
+  clearLayerBindings(): void {
+    // Remove all layer-related bindings
+    const keysToRemove: string[] = [];
+    this.bindings.forEach((binding, key) => {
+      if (binding.action === 'toggleLayer' || binding.action === 'fadeLayer') {
+        keysToRemove.push(key);
+      }
+    });
+    keysToRemove.forEach(key => this.bindings.delete(key));
+  }
+
+  addLayerBinding(key: string, shaderIndex: number): void {
+    // Add toggle binding
+    this.bindings.set(key, {
+      key,
+      action: 'toggleLayer',
+      shaderIndex
+    });
+
+    // Add fade binding with Shift
+    this.bindings.set(`Shift+${key}`, {
+      key,
+      action: 'fadeLayer',
+      shaderIndex,
+      modifiers: { shift: true }
+    });
   }
 
   isKeyPressed(key: string): boolean {

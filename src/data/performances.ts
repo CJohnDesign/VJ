@@ -23,6 +23,7 @@ export interface VisualizerLayerConfig {
     speed: number;
     intensity: number;
     colorShift: number;
+    blendMode: string;
   }>;
 }
 
@@ -83,75 +84,121 @@ export const performanceSetups: PerformanceSetup[] = [
       images: ['/performances/sum/image-1.webp', '/performances/sum/image-2.webp', '/performances/sum/image-3.webp']
     }
   },
-  {
+              {
     id: 'fez-midnight-caravan',
     name: 'Fez Midnight Caravan',
     description: 'Custom performance with 10 background videos and diverse visual layers',
     style: 'Custom / Cinematic',
     previewImage: '/performances/fez-midnight-caravan/video-1.mp4',
-    songs: ['fez-midnight-caravan-audio'],
+    songs: ["fez-midnight-caravan-audio"],
     visualizerLayers: [
-      {
-        visualizerId: 'clouds',
-        keyBinding: '1',
-        defaultActive: true,
-        customSettings: { opacity: 0.8, speed: 1.0, intensity: 1.0, colorShift: 0.0 }
-      },
-      {
-        visualizerId: 'aurora-effect',
-        keyBinding: '2',
-        defaultActive: false,
-        customSettings: { opacity: 0.4, speed: 0.5, intensity: 0.9, colorShift: 0.3 }
-      },
-      {
-        visualizerId: 'organic-flow',
-        keyBinding: '3',
-        defaultActive: false,
-        customSettings: { opacity: 0.9, speed: 0.6, intensity: 0.8, colorShift: 0.0 }
-      },
-      {
-        visualizerId: 'energy-waves',
-        keyBinding: '4',
-        defaultActive: false,
-        customSettings: { opacity: 0.7, speed: 2.5, intensity: 1.5, colorShift: 0.8 }
-      },
-      {
-        visualizerId: 'electric-pattern',
-        keyBinding: '5',
-        defaultActive: false,
-        customSettings: { opacity: 0.6, speed: 1.0, intensity: 1.0, colorShift: 0.0 }
-      }
+        {
+            'visualizerId': 'aurora-effect',
+            'keyBinding': '2',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.4,
+                'speed': 0.5,
+                'intensity': 0.9,
+                'colorShift': 0.3
+            }
+        },
+        {
+            'visualizerId': 'soft-particles',
+            'keyBinding': '1',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v8',
+            'keyBinding': '4',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'reaction-diffusion',
+            'keyBinding': '6',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'fog',
+            'keyBinding': '3',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'diffraction-waves',
+            'keyBinding': '5',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'waves-quantum',
+            'keyBinding': '7',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        }
     ],
-    colorPalette: ['#ff0040', '#0040ff', '#40ff00', '#ff4000', '#8040ff'],
+    colorPalette: ["#ff0040","#0040ff","#40ff00","#ff4000","#8040ff"],
     transitionPresets: [
-      {
-        name: 'Cinematic Fade',
-        keyBinding: 'ArrowUp',
-        duration: 4000,
-        type: 'fade',
-        targetLayers: ['1', '2', '3']
-      },
-      {
-        name: 'Dramatic Sweep',
-        keyBinding: 'ArrowDown',
-        duration: 2000,
-        type: 'breakdown',
-        targetLayers: ['1', '2', '3', '4', '5']
-      }
+        {
+            'name': 'Cinematic Fade',
+            'keyBinding': 'ArrowUp',
+            'duration': 4000,
+            'type': 'fade',
+            'targetLayers': [
+                '1',
+                '2',
+                '3'
+            ]
+        },
+        {
+            'name': 'Dramatic Sweep',
+            'keyBinding': 'ArrowDown',
+            'duration': 2000,
+            'type': 'breakdown',
+            'targetLayers': [
+                '1',
+                '2',
+                '3',
+                '4',
+                '5'
+            ]
+        }
     ],
     backgroundMedia: {
-      videos: [
-        '/performances/fez-midnight-caravan/video-1.mp4',
-        '/performances/fez-midnight-caravan/video-2.mp4',
-        '/performances/fez-midnight-caravan/video-3.mp4',
-        '/performances/fez-midnight-caravan/video-4.mp4',
-        '/performances/fez-midnight-caravan/video-5.mp4',
-        '/performances/fez-midnight-caravan/video-6.mp4',
-        '/performances/fez-midnight-caravan/video-7.mp4',
-        '/performances/fez-midnight-caravan/video-8.mp4',
-        '/performances/fez-midnight-caravan/video-9.mp4',
-        '/performances/fez-midnight-caravan/video-10.mp4'
-      ],
+      videos: ['/performances/fez-midnight-caravan/video-1.mp4', '/performances/fez-midnight-caravan/video-2.mp4', '/performances/fez-midnight-caravan/video-3.mp4', '/performances/fez-midnight-caravan/video-4.mp4', '/performances/fez-midnight-caravan/video-5.mp4', '/performances/fez-midnight-caravan/video-6.mp4', '/performances/fez-midnight-caravan/video-7.mp4', '/performances/fez-midnight-caravan/video-8.mp4', '/performances/fez-midnight-caravan/video-9.mp4', '/performances/fez-midnight-caravan/video-10.mp4'],
       images: []
     }
   },
@@ -450,14 +497,14 @@ export const performanceSetups: PerformanceSetup[] = [
     transitionPresets: [
       {
         name: 'Smooth Build',
-        keyBinding: 'ArrowUp',
+        keyBinding: '9',
         duration: 3000,
         type: 'fade',
         targetLayers: ['1', '2', '3']
       }
     ]
   }
-,  {
+,                  {
     id: '-m-m-ri-li-k-',
     name: '(/mɛməri/) (/liːk/)',
     description: 'Empty performance - add your own visual layers and effects',
@@ -466,7 +513,108 @@ export const performanceSetups: PerformanceSetup[] = [
     songs: ["-m-m-ri-li-k--audio"],
     visualizerLayers: [
         {
-            'visualizerId': 'electric-pattern',
+            'visualizerId': 'synthwave-orbs-v11',
+            'keyBinding': '6',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.125,
+                'speed': 1,
+                'intensity': 0.5,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v12',
+            'keyBinding': '1',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'gentle-waves',
+            'keyBinding': '3',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v4',
+            'keyBinding': '2',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'bubbles-09',
+            'keyBinding': '4',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v5',
+            'keyBinding': '5',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.1,
+                'speed': 0.7,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v3',
+            'keyBinding': '7',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.4,
+                'speed': 0.7,
+                'intensity': 0.5,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'reaction-diffusion',
+            'keyBinding': '8',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.3,
+                'speed': 0.5,
+                'intensity': 0.7,
+                'colorShift': 0
+            }
+        }
+    ],
+    colorPalette: ["#ffffff","#000000"],
+    transitionPresets: []
+  }
+,
+    {
+    id: 'entropy-gradient',
+    name: 'ENTROPY GRADIENT',
+    description: 'Empty performance - add your own visual layers and effects',
+    style: 'Custom',
+    previewImage: '/images/previews/chill-ambient.jpg',
+    songs: ["entropy-gradient-audio"],
+    visualizerLayers: [
+        {
+            'visualizerId': 'synthwave-orbs',
             'keyBinding': '1',
             'defaultActive': true,
             'customSettings': {
@@ -477,7 +625,7 @@ export const performanceSetups: PerformanceSetup[] = [
             }
         },
         {
-            'visualizerId': 'synthwave-orbs',
+            'visualizerId': 'synthwave-orbs-v2',
             'keyBinding': '2',
             'defaultActive': false,
             'customSettings': {
@@ -485,6 +633,226 @@ export const performanceSetups: PerformanceSetup[] = [
                 'speed': 1,
                 'intensity': 1,
                 'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v3',
+            'keyBinding': '3',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v4',
+            'keyBinding': '4',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v5',
+            'keyBinding': '5',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v6',
+            'keyBinding': '6',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v7',
+            'keyBinding': '7',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'synthwave-orbs-v8',
+            'keyBinding': '8',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        }
+    ],
+    colorPalette: ["#ffffff","#000000"],
+    transitionPresets: []
+  }
+,
+  {
+    id: '-frequency-archaeology-',
+    name: '⟲⟳⟲⟳ FREQUENCY ARCHAEOLOGY ⟳⟲⟳⟲',
+    description: 'Complex fractal pattern excavation with recursive transformations and archaeological time layers',
+    style: 'Fractal Archaeological',
+    previewImage: '/images/previews/chill-ambient.jpg',
+    songs: ['-frequency-archaeology--audio'],
+    visualizerLayers: [
+      {
+        'visualizerId': 'frequency-archaeology',
+        'keyBinding': '1',
+        'defaultActive': true,
+        'customSettings': {
+          'opacity': 0.9,
+          'speed': 1.0,
+          'intensity': 1.3,
+          'colorShift': 0.0
+        }
+      }
+    ],
+    colorPalette: ['#ff6b35', '#f7931e', '#ffd23f', '#06ffa5', '#118ab2', '#073b4c'], // Archaeological color palette
+    transitionPresets: [
+      {
+        name: 'Excavation Fade',
+        keyBinding: 'a',
+        duration: 4000,
+        type: 'fade',
+        targetLayers: ['1']
+      },
+      {
+        name: 'Time Layer Reveal',
+        keyBinding: 's',
+        duration: 6000,
+        type: 'fade',
+        targetLayers: ['1']
+      }
+    ]
+  }
+,
+        {
+    id: 'waves-align',
+    name: 'Waves Align',
+    description: 'Empty performance - add your own visual layers and effects',
+    style: 'Custom',
+    previewImage: '/images/previews/chill-ambient.jpg',
+    songs: ["waves-align-audio"],
+    visualizerLayers: [
+        {
+            'visualizerId': 'wobble-waves',
+            'keyBinding': '1',
+            'defaultActive': true,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'sparkle-waves',
+            'keyBinding': '2',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'diffraction-waves',
+            'keyBinding': '3',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        }
+    ],
+    colorPalette: ["#ffffff","#000000"],
+    transitionPresets: []
+  }
+,
+                                        {
+    id: 'server-crash',
+    name: 'Server Crash',
+    description: 'Empty performance - add your own visual layers and effects',
+    style: 'Custom',
+    previewImage: '/images/previews/chill-ambient.jpg',
+    songs: ["server-crash-audio"],
+    visualizerLayers: [
+        {
+            'visualizerId': 'waves-with-no-ends',
+            'keyBinding': '1',
+            'defaultActive': true,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'waves-inverted-reality',
+            'keyBinding': '2',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0
+            }
+        },
+        {
+            'visualizerId': 'waves-fractal-explosion',
+            'keyBinding': '3',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.2,
+                'speed': 1,
+                'intensity': 1,
+                'colorShift': 0,
+                'blendMode': 'exclusion'
+            }
+        },
+        {
+            'visualizerId': 'fog',
+            'keyBinding': '4',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.5,
+                'speed': 0.5,
+                'intensity': 1,
+                'colorShift': 0.3
+            }
+        },
+        {
+            'visualizerId': 'fog-masked',
+            'keyBinding': '5',
+            'defaultActive': false,
+            'customSettings': {
+                'opacity': 0.8,
+                'speed': 0.6,
+                'intensity': 1,
+                'colorShift': 0.2
             }
         }
     ],

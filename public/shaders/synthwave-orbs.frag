@@ -80,8 +80,8 @@ void main() {
 
   float time = u_time * u_speed;
 
-  // Enhanced audio feature extraction with volume weighting
-  float volumeBoost = 1.0 + u_volume * 2.0; // Volume multiplier
+  // Gentle audio feature extraction with reduced volume impact
+  float volumeBoost = 1.0 + u_volume * 0.3; // Much reduced volume multiplier
   float smoothVolume = smoothstep(0.0, 0.8, u_volume); // Smooth volume curve
 
   float bassReact = u_bass * u_intensity * volumeBoost;
@@ -94,33 +94,33 @@ void main() {
   float treblePeak = detectPeak(trebleReact, 0.25 - u_volume * 0.1);
   float bassValley = detectValley(bassReact, 0.15 + u_volume * 0.1);
 
-  // Enhanced drop and silence detection
-  float dropEvent = detectDrop(u_volume, bassReact) * (0.5 + u_volume * 1.5);
+  // Gentle drop and silence detection
+  float dropEvent = detectDrop(u_volume, bassReact) * (0.5 + u_volume * 0.3);
   float silenceEvent = detectSilence(u_volume);
 
-  // Volume-responsive timbral analysis
+  // Subtle timbral analysis
   float spectralCentroid = calculateSpectralCentroid(bassReact, midReact, trebleReact);
   float spectralSpread = calculateSpectralSpread(bassReact, midReact, trebleReact, spectralCentroid);
 
-  // Dynamic system state with heavy volume influence
+  // Dynamic system state with reduced volume influence
   float energyLevel = (bassReact + midReact + trebleReact) / 3.0;
-  energyLevel = mix(energyLevel * 0.3, energyLevel, smoothVolume); // Boost with volume
-  float timbralComplexity = spectralSpread * (1.0 + u_volume) * 2.0;
+  energyLevel = mix(energyLevel * 0.7, energyLevel, smoothVolume); // Gentler boost
+  float timbralComplexity = spectralSpread * (1.0 + u_volume * 0.2);
 
   vec3 color = vec3(0.0);
 
-  // ADAPTIVE ORB SYSTEM - heavily volume responsive
-  // Orb count responds to volume, energy, and complexity
-  float baseOrbsFloat = 1.0 + u_volume * 6.0 + energyLevel * 3.0 + timbralComplexity * 2.0;
-  float maxOrbsFloat = baseOrbsFloat > 10.0 ? 10.0 : baseOrbsFloat;
+  // ADAPTIVE ORB SYSTEM - gently volume responsive
+  // Orb count responds more subtly to volume, energy, and complexity
+  float baseOrbsFloat = 2.0 + u_volume * 2.0 + energyLevel * 1.0 + timbralComplexity * 0.5;
+  float maxOrbsFloat = baseOrbsFloat > 8.0 ? 8.0 : baseOrbsFloat;
 
-  // Volume-reactive background energy field
-  float bgNoise = noise(uv * (6.0 + u_volume * 4.0) + time * (0.3 + u_volume * 0.7)) * (0.2 + u_volume * 0.4);
-  float bgIntensity = (1.0 - silenceEvent) * energyLevel * (0.1 + u_volume * 0.5);
+  // Gentle background energy field
+  float bgNoise = noise(uv * (6.0 + u_volume * 1.0) + time * (0.3 + u_volume * 0.2)) * (0.2 + u_volume * 0.1);
+  float bgIntensity = (1.0 - silenceEvent) * energyLevel * (0.1 + u_volume * 0.15);
   vec3 bgColor = vec3(
-    bgNoise * (0.05 + trebleReact * 0.4 + u_volume * 0.2),
-    bgNoise * (0.03 + midReact * 0.3 + u_volume * 0.15),
-    bgNoise * (0.08 + bassReact * 0.5 + u_volume * 0.25)
+    bgNoise * (0.05 + trebleReact * 0.15 + u_volume * 0.05),
+    bgNoise * (0.03 + midReact * 0.12 + u_volume * 0.04),
+    bgNoise * (0.08 + bassReact * 0.2 + u_volume * 0.06)
   ) * bgIntensity;
   color += bgColor;
 
@@ -139,14 +139,14 @@ void main() {
     float baseAngle = fi * 6.28318 / maxOrbsFloat + sin(flowPhase) * 0.3;
 
     // Smooth orbital drift
-    float driftSpeed = 0.08 + u_volume * 0.12;
+    float driftSpeed = 0.08 + u_volume * 0.03;
     float angleOffset = time * driftSpeed + seed * 6.28318;
 
     // Fluid wave motion
     float waveMotion = sin(time * 0.4 + fi * 1.2) * 0.4 + cos(time * 0.25 + fi * 0.9) * 0.2;
 
-    // Gentle peak influence (less chaotic, more flowing)
-    float peakFlow = (bassPeak * 0.3 + midPeak * 0.2 + treblePeak * 0.15) * sin(time * 1.5 + fi);
+    // Very gentle peak influence
+    float peakFlow = (bassPeak * 0.08 + midPeak * 0.06 + treblePeak * 0.04) * sin(time * 1.5 + fi);
 
     float finalAngle = baseAngle + angleOffset + waveMotion + peakFlow;
 
@@ -156,17 +156,17 @@ void main() {
     float breathPhase2 = cos(time * 0.45 + fi * 1.1) * 0.05;
     float baseDistance = 0.35 + breathPhase1 + breathPhase2;
 
-    // Volume-responsive expansion (smoother)
-    float volumeExpansion = smoothstep(0.0, 0.8, u_volume) * 0.2;
+    // Gentle volume expansion
+    float volumeExpansion = smoothstep(0.0, 0.8, u_volume) * 0.05;
 
-    // Flowing drop waves (less jarring)
-    float dropWave = dropEvent * sin(time * 2.5 + fi * 0.8) * (0.15 + u_volume * 0.25);
+    // Subtle drop waves
+    float dropWave = dropEvent * sin(time * 2.5 + fi * 0.8) * (0.05 + u_volume * 0.08);
 
     // Gentle valley contraction
-    float valleyFlow = bassValley * (0.1 - u_volume * 0.05) * cos(time * 1.2 + fi);
+    float valleyFlow = bassValley * (0.03 - u_volume * 0.01) * cos(time * 1.2 + fi);
 
-    // Spectral drift (more fluid)
-    float spectralDrift = sin(spectralCentroid * 3.14159 + time * 0.6) * (0.1 + u_volume * 0.1);
+    // Subtle spectral drift
+    float spectralDrift = sin(spectralCentroid * 3.14159 + time * 0.6) * (0.03 + u_volume * 0.02);
 
     float finalDistance = baseDistance + volumeExpansion + dropWave - valleyFlow + spectralDrift;
 
@@ -176,21 +176,21 @@ void main() {
     // Organic size pulsing
     float sizePulse1 = sin(time * 0.8 + fi * 2.1) * 0.015;
     float sizePulse2 = cos(time * 1.2 + fi * 1.7) * 0.01;
-    float baseSize = 0.025 + energyLevel * 0.03 + u_volume * 0.04 + sizePulse1 + sizePulse2;
+    float baseSize = 0.025 + energyLevel * 0.01 + u_volume * 0.015 + sizePulse1 + sizePulse2;
 
-    // Smooth frequency-specific size modulation
+    // Subtle frequency-specific size modulation
     float freqInfluence = 0.0;
     if (fi < 3.0) {
-      freqInfluence = bassReact * (0.04 + u_volume * 0.03) * sin(time * 1.5 + fi);
+      freqInfluence = bassReact * (0.015 + u_volume * 0.008) * sin(time * 1.5 + fi);
     } else if (fi < 6.0) {
-      freqInfluence = midReact * (0.035 + u_volume * 0.025) * cos(time * 1.8 + fi);
+      freqInfluence = midReact * (0.012 + u_volume * 0.006) * cos(time * 1.8 + fi);
     } else {
-      freqInfluence = trebleReact * (0.025 + u_volume * 0.02) * sin(time * 2.2 + fi);
+      freqInfluence = trebleReact * (0.008 + u_volume * 0.005) * sin(time * 2.2 + fi);
     }
 
-    // Gentle peak growth (less explosive, more flowing)
-    float peakGrowth = (bassPeak * 0.04 + midPeak * 0.03 + treblePeak * 0.02);
-    peakGrowth *= smoothstep(0.0, 1.0, u_volume) * (1.0 + sin(time * 3.0 + fi) * 0.3);
+    // Very gentle peak growth
+    float peakGrowth = (bassPeak * 0.015 + midPeak * 0.012 + treblePeak * 0.008);
+    peakGrowth *= smoothstep(0.0, 1.0, u_volume) * (1.0 + sin(time * 3.0 + fi) * 0.1);
 
     float finalSize = baseSize + freqInfluence + peakGrowth;
 
@@ -200,33 +200,33 @@ void main() {
     // FLUID MULTI-LAYER AURA SYSTEM
     float distToOrb = length(uv - pos);
 
-    // Breathing inner aura with organic pulsing
-    float innerPulse = sin(time * 1.2 + fi * 1.8) * 0.3 + 1.0;
-    float innerFalloff = 3.0 + energyLevel * 2.0 + u_volume * 3.0;
-    float innerAura = exp(-distToOrb * innerFalloff) * (0.3 + u_volume * 0.5) * innerPulse;
+    // Breathing inner aura with gentle pulsing
+    float innerPulse = sin(time * 1.2 + fi * 1.8) * 0.15 + 1.0;
+    float innerFalloff = 3.0 + energyLevel * 0.5 + u_volume * 0.8;
+    float innerAura = exp(-distToOrb * innerFalloff) * (0.15 + u_volume * 0.15) * innerPulse;
 
-    // Flowing outer atmosphere
-    float outerPulse = cos(time * 0.8 + fi * 1.3) * 0.2 + 1.0;
-    float outerFalloff = 1.2 + timbralComplexity * 1.0 + u_volume * 1.5;
-    float outerAura = exp(-distToOrb * outerFalloff) * (0.15 + u_volume * 0.3) * outerPulse;
+    // Subtle outer atmosphere
+    float outerPulse = cos(time * 0.8 + fi * 1.3) * 0.1 + 1.0;
+    float outerFalloff = 1.2 + timbralComplexity * 0.3 + u_volume * 0.4;
+    float outerAura = exp(-distToOrb * outerFalloff) * (0.08 + u_volume * 0.1) * outerPulse;
 
-    // Gentle flowing shockwave (less aggressive)
+    // Very subtle shockwave
     float shockwave = 0.0;
-    if (dropEvent > 0.2) {
+    if (dropEvent > 0.4) {
       float wavePhase = time * 2.0 + fi * 0.6;
-      float waveRadius = dropEvent * (0.4 + u_volume * 0.3) + sin(wavePhase) * 0.1;
+      float waveRadius = dropEvent * (0.15 + u_volume * 0.1) + sin(wavePhase) * 0.05;
       float waveDistance = abs(distToOrb - waveRadius);
-      float waveIntensity = dropEvent * (0.4 + u_volume * 0.6);
-      shockwave = exp(-waveDistance * 12.0) * waveIntensity * (0.5 + sin(wavePhase) * 0.3);
+      float waveIntensity = dropEvent * (0.1 + u_volume * 0.15);
+      shockwave = exp(-waveDistance * 12.0) * waveIntensity * (0.2 + sin(wavePhase) * 0.1);
     }
 
-    // Gentle volume rings (more organic)
+    // Subtle volume rings
     float volumeRing = 0.0;
-    if (u_volume > 0.2) {
-      float ringPhase = time * (2.5 + u_volume * 1.5) + fi * 0.4;
+    if (u_volume > 0.4) {
+      float ringPhase = time * (2.5 + u_volume * 0.5) + fi * 0.4;
       float ringRadius = mod(ringPhase, 3.14159) / 3.14159 * 0.6;
       float ringDistance = abs(distToOrb - ringRadius);
-      volumeRing = exp(-ringDistance * 20.0) * u_volume * 0.2 * sin(ringPhase);
+      volumeRing = exp(-ringDistance * 20.0) * u_volume * 0.08 * sin(ringPhase);
     }
 
     // COLOR SYSTEM
@@ -258,53 +258,53 @@ void main() {
     vec3 finalColor = baseColor + freqColor + peakColor + timbralShift;
     finalColor = normalize(finalColor) * length(finalColor);
 
-    // FLUID INTENSITY MODULATION
-    // Organic base intensity with gentle waves
-    float baseIntensity = 0.3 + energyLevel * 0.5 + u_volume * 0.6;
+    // GENTLE INTENSITY MODULATION
+    // Organic base intensity with subtle waves
+    float baseIntensity = 0.4 + energyLevel * 0.2 + u_volume * 0.2;
 
     // Smooth silence transition
     float silenceFade = smoothstep(0.1, 0.0, silenceEvent);
 
-    // Flowing drop enhancement
-    float dropFlow = 1.0 + dropEvent * (0.8 + u_volume * 1.2) * sin(time * 2.0 + fi);
+    // Subtle drop enhancement
+    float dropFlow = 1.0 + dropEvent * (0.2 + u_volume * 0.3) * sin(time * 2.0 + fi);
 
     // Gentle volume breathing
-    float volumeBreath = 1.0 + u_volume * (sin(time * 2.5 + fi * 0.7) * 0.25 + cos(time * 1.8 + fi * 1.1) * 0.15);
+    float volumeBreath = 1.0 + u_volume * (sin(time * 2.5 + fi * 0.7) * 0.08 + cos(time * 1.8 + fi * 1.1) * 0.05);
 
-    // Timbral flow influence
-    float timbralFlow = 1.0 + timbralComplexity * sin(time * 1.5 + spectralCentroid * 6.28318) * 0.2;
+    // Subtle timbral flow influence
+    float timbralFlow = 1.0 + timbralComplexity * sin(time * 1.5 + spectralCentroid * 6.28318) * 0.05;
 
     float finalIntensity = baseIntensity * silenceFade * dropFlow * volumeBreath * timbralFlow;
 
-    // Combine all elements with volume ring and apply visibility
-    float orbContribution = (core * (2.0 + u_volume * 2.0) + innerAura + outerAura + shockwave + volumeRing);
+    // Combine all elements with reduced intensity
+    float orbContribution = (core * (1.5 + u_volume * 0.5) + innerAura + outerAura + shockwave + volumeRing);
     color += orbContribution * finalColor * finalIntensity * orbVisibility;
   }
 
-  // VOLUME-REACTIVE CENTRAL NEXUS
-  if (energyLevel > 0.1 || u_volume > 0.2) {
-    float centralSize = 0.02 + dropEvent * 0.2 + energyLevel * 0.06 + u_volume * 0.12;
+  // GENTLE CENTRAL NEXUS
+  if (energyLevel > 0.05 || u_volume > 0.1) {
+    float centralSize = 0.02 + dropEvent * 0.05 + energyLevel * 0.02 + u_volume * 0.03;
     float central = smoothCircle(uv, vec2(0.0), centralSize, 0.01);
 
-    // Volume-boosted central glow
-    float centralGlow = exp(-length(uv) * (2.0 + energyLevel * 3.0 + u_volume * 8.0)) * (0.5 + u_volume * 1.0);
+    // Subtle central glow
+    float centralGlow = exp(-length(uv) * (2.0 + energyLevel * 1.0 + u_volume * 2.0)) * (0.3 + u_volume * 0.3);
 
-    // Volume-responsive central color
+    // Gentle central color transition
     vec3 centralColor = mix(
       vec3(0.1, 0.2, 0.8),                    // Cool quiet
       vec3(1.0, 0.7, 0.3),                    // Hot loud
       smoothVolume
     );
 
-    // Enhanced spectral tinting with volume
-    centralColor.r += (spectralCentroid + u_volume * 0.3) * 0.6;
-    centralColor.g += (spectralSpread + u_volume * 0.2) * 0.4;
-    centralColor.b += ((1.0 - spectralCentroid) + u_volume * 0.4) * 0.5;
+    // Subtle spectral tinting
+    centralColor.r += (spectralCentroid + u_volume * 0.1) * 0.2;
+    centralColor.g += (spectralSpread + u_volume * 0.08) * 0.15;
+    centralColor.b += ((1.0 - spectralCentroid) + u_volume * 0.12) * 0.18;
 
-    // Volume pulsing
-    float centralPulse = 1.0 + u_volume * sin(time * 8.0) * 0.6;
+    // Gentle pulsing
+    float centralPulse = 1.0 + u_volume * sin(time * 8.0) * 0.15;
 
-    color += (central * (3.0 + u_volume * 3.0) + centralGlow) * centralColor * (energyLevel + u_volume * 0.5) * centralPulse;
+    color += (central * (1.8 + u_volume * 0.8) + centralGlow) * centralColor * (energyLevel + u_volume * 0.2) * centralPulse;
   }
 
   // GLOBAL EFFECTS
@@ -316,26 +316,26 @@ void main() {
     color += vec3(0.1, 0.05, 0.15) * pulse * silenceEvent;
   }
 
-  // Volume-reactive drop flash
-  if (dropEvent > 0.5) {
-    float flash = exp(-(time - floor(time * (3.0 + u_volume * 2.0)) / (3.0 + u_volume * 2.0)) * (6.0 + u_volume * 4.0));
-    color += vec3(1.0, 0.9, 0.7) * flash * (dropEvent - 0.5) * (1.5 + u_volume * 1.5);
+  // Subtle drop flash
+  if (dropEvent > 0.6) {
+    float flash = exp(-(time - floor(time * (3.0 + u_volume * 0.5)) / (3.0 + u_volume * 0.5)) * (6.0 + u_volume * 1.0));
+    color += vec3(1.0, 0.9, 0.7) * flash * (dropEvent - 0.6) * (0.3 + u_volume * 0.4);
   }
 
-  // Volume strobe effect (high volume only)
-  if (u_volume > 0.6) {
-    float strobe = step(0.5, fract(time * (10.0 + u_volume * 10.0)));
-    color += vec3(0.3, 0.2, 0.4) * strobe * (u_volume - 0.6) * 2.5;
+  // Gentle strobe effect (very high volume only)
+  if (u_volume > 0.8) {
+    float strobe = step(0.5, fract(time * (8.0 + u_volume * 3.0)));
+    color += vec3(0.15, 0.1, 0.2) * strobe * (u_volume - 0.8) * 1.0;
   }
 
-  // Volume-dominated final alpha
-  float baseAlpha = u_opacity * (0.2 + energyLevel * 0.3 + u_volume * 0.7);
-  float dropAlpha = dropEvent * (0.2 + u_volume * 0.4);
-  float silenceAlpha = silenceEvent * 0.3;
-  float volumeAlpha = u_volume * 0.4;
+  // Balanced final alpha
+  float baseAlpha = u_opacity * (0.3 + energyLevel * 0.2 + u_volume * 0.2);
+  float dropAlpha = dropEvent * (0.1 + u_volume * 0.15);
+  float silenceAlpha = silenceEvent * 0.2;
+  float volumeAlpha = u_volume * 0.15;
 
   float finalAlpha = baseAlpha + dropAlpha + volumeAlpha - silenceAlpha;
-  finalAlpha = clamp(finalAlpha, 0.0, 1.0);
+  finalAlpha = clamp(finalAlpha, 0.0, 0.9);
 
   gl_FragColor = vec4(color, finalAlpha);
 }

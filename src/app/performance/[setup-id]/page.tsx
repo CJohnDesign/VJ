@@ -8,6 +8,7 @@ import { PerformanceEngine } from '@/lib/PerformanceEngine';
 import { AudioAnalyzer } from '@/lib/AudioAnalyzer';
 import { KeyBinding } from '@/lib/KeyboardController';
 import AudioControls from '@/components/AudioControls';
+import EditPerformanceModal from '@/components/EditPerformanceModal';
 
 export default function PerformancePage() {
   const params = useParams();
@@ -16,6 +17,9 @@ export default function PerformancePage() {
   const engineRef = useRef<PerformanceEngine | null>(null);
   const [audioAnalyzer, setAudioAnalyzer] = useState<AudioAnalyzer | undefined>();
   const [keyBindings, setKeyBindings] = useState<KeyBinding[]>([]);
+  const [activeLayers, setActiveLayers] = useState<boolean[]>([]);
+  const [currentMediaIndex, setCurrentMediaIndex] = useState<number>(-1);
+  const [showEditModal, setShowEditModal] = useState<boolean>(false);
 
   const performanceSetup = getPerformanceSetup(setupId);
 
@@ -34,6 +38,23 @@ export default function PerformancePage() {
 
         // Set the key bindings in state
         setKeyBindings(engine.getKeyBindings());
+
+        // Initialize layer states based on default active settings
+        const initialLayerStates = performanceSetup.visualizerLayers.map(layer => layer.defaultActive);
+        setActiveLayers(initialLayerStates);
+
+        // Set up a polling interval to update live states
+        const stateUpdateInterval = setInterval(() => {
+          if (engineRef.current) {
+            // Update layer states
+            const currentLayerStates = engineRef.current.getLayerStates();
+            setActiveLayers(currentLayerStates);
+
+            // Update current media index
+            const currentMedia = engineRef.current.getCurrentMediaIndex();
+            setCurrentMediaIndex(currentMedia);
+          }
+        }, 100);
 
         // Load background media if available
         if (performanceSetup.backgroundMedia) {
@@ -55,20 +76,34 @@ export default function PerformancePage() {
         }
 
         engine.start();
+
+        return stateUpdateInterval;
       } catch (error) {
         console.error('Failed to initialize performance:', error);
+        return null;
       }
     };
 
-    initializePerformance();
+    initializePerformance().then(interval => {
+      // Store interval reference for cleanup
+      if (interval) {
+        engineRef.current!.stateUpdateInterval = interval;
+      }
+    });
 
     return () => {
       if (engineRef.current) {
+        // Clear the state update interval
+        if (engineRef.current.stateUpdateInterval) {
+          clearInterval(engineRef.current.stateUpdateInterval);
+        }
         engineRef.current.dispose();
         engineRef.current = null;
       }
       setAudioAnalyzer(undefined);
       setKeyBindings([]);
+      setActiveLayers([]);
+      setCurrentMediaIndex(-1);
     };
   }, [performanceSetup]);
 
@@ -84,148 +119,242 @@ export default function PerformancePage() {
   }
 
   return (
-    <div className="min-h-screen bg-black overflow-hidden flex">
-      {/* LEFT SIDE: Visual Controls */}
-      <div className="w-80 flex-shrink-0 p-4 overflow-y-auto">
-        {/* Performance Info */}
-        <div className="bg-black/80 backdrop-blur-sm rounded-lg p-4 text-white mb-4">
-          <h2 className="text-lg font-bold mb-2">{performanceSetup.name}</h2>
-          <p className="text-xs text-gray-400 mb-4">{performanceSetup.description}</p>
-          <div className="text-pink-400 font-semibold text-sm">{performanceSetup.style}</div>
-        </div>
-
-        {/* Keyboard Controls */}
-        <div className="bg-black/80 backdrop-blur-sm rounded-lg p-4 text-white mb-4">
-          <h3 className="text-sm font-semibold mb-3">Layer Controls:</h3>
-          <div className="text-xs space-y-1">
-            {performanceSetup.visualizerLayers.map((layer, index) => (
-              <div key={index} className="flex justify-between">
-                <span>{layer.visualizerId}</span>
-                <span className="text-pink-400">{layer.keyBinding}</span>
+    <div className="h-screen bg-black overflow-hidden flex m-0">
+      {/* LEFT SIDE: Controls in 3 rows */}
+      <div className="flex-1 flex flex-col p-3 h-full">
+        {/* ROW 1: Three columns */}
+        <div className="flex gap-3 mb-3 flex-1">
+          {/* Column 1: Song info and play controls */}
+          <div className="flex-1 bg-gray-800 p-3 pt-4 text-white">
+            <h3 className="text-sm font-bold mb-2">Song info and play controls</h3>
+            <div className="text-xs">
+              <div className="mb-2">
+                <div className="font-semibold">{performanceSetup.name}</div>
+                <div className="text-gray-400">{performanceSetup.description}</div>
+                <div className="text-pink-400">{performanceSetup.style}</div>
               </div>
-            ))}
+              <AudioControls
+                audioAnalyzer={audioAnalyzer}
+                availableSongs={performanceSetup.songs}
+              />
+            </div>
+          </div>
+
+          {/* Column 2: Shader, video and image options */}
+          <div className="flex-1 bg-gray-800 p-3 pt-4 text-white">
+            <h3 className="text-sm font-bold mb-2">Shader, video and image Options</h3>
+            <div className="text-xs grid grid-cols-2 gap-x-2">
+
+              {/* Left side - Layer Controls */}
+              <div>
+                <div className="text-gray-400 mb-1">Layer Controls:</div>
+                {performanceSetup.visualizerLayers.map((layer, index) => (
+                  <div key={index} className="flex items-center justify-between mb-1">
+                    <div className="flex items-center">
+                      <span className={`mr-1 ${activeLayers[index] ? 'text-green-400' : 'text-gray-500'}`}>
+                        {activeLayers[index] ? '●' : '○'}
+                      </span>
+                      <span className="truncate">{layer.visualizerId}</span>
+                    </div>
+                    <span className="text-pink-400 ml-1">{layer.keyBinding}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Right side - Media */}
+              <div>
+                <div className="text-gray-400 mb-1">Media:</div>
+                {(() => {
+                  const mediaKeys = ['t', 'y', 'u', 'i', 'o', 'p', 'g', 'h', 'j', 'k', 'l', 'b', 'n', 'm'];
+                  const allMedia = [];
+
+                  // Combine videos and images into one array
+                  if (performanceSetup.backgroundMedia?.videos) {
+                    performanceSetup.backgroundMedia.videos.forEach((video, index) => {
+                      allMedia.push({ type: 'video', name: `Video ${index + 1}`, index: allMedia.length });
+                    });
+                  }
+                  if (performanceSetup.backgroundMedia?.images) {
+                    performanceSetup.backgroundMedia.images.forEach((image, index) => {
+                      allMedia.push({ type: 'image', name: `Image ${index + 1}`, index: allMedia.length });
+                    });
+                  }
+
+                  // Fill remaining slots up to 14 (number of media keys)
+                  while (allMedia.length < mediaKeys.length) {
+                    allMedia.push({ type: 'empty', name: 'Empty Slot', index: allMedia.length });
+                  }
+
+                  return allMedia.map((media, index) => (
+                    <div key={index} className="flex items-center justify-between mb-1">
+                      <div className="flex items-center">
+                        <span className={`mr-1 ${currentMediaIndex === index ? 'text-green-400' : 'text-gray-500'}`}>
+                          {currentMediaIndex === index ? '●' : '○'}
+                        </span>
+                        <span className={`truncate ${media.type === 'empty' ? 'text-gray-500 italic' : ''}`}>
+                          {media.name}
+                        </span>
+                      </div>
+                      <span className={`ml-1 ${media.type === 'video' ? 'text-cyan-400' : media.type === 'image' ? 'text-purple-400' : 'text-gray-500'}`}>
+                        {mediaKeys[index]?.toUpperCase()}
+                      </span>
+                    </div>
+                  ));
+                })()}
+              </div>
+            </div>
+          </div>
+
+          {/* Column 3: Lyrics section placeholder */}
+          <div className="flex-1 bg-gray-800 p-3 pt-4 text-white">
+            <h3 className="text-sm font-bold mb-2">Lyrics section (placeholder</h3>
+            <div className="text-xs text-gray-400">
+              <div>Lyrics will be displayed here</div>
+              <div>During performance</div>
+            </div>
           </div>
         </div>
 
-        {/* Media Controls */}
-        <div className="bg-black/80 backdrop-blur-sm rounded-lg p-4 text-white mb-4">
-          <h3 className="text-sm font-semibold mb-3">Background Media:</h3>
-          <div className="text-xs space-y-2">
-            {(() => {
-              const mediaKeys = ['t', 'y', 'u', 'i', 'o', 'p', 'g', 'h', 'j', 'k', 'l', 'b', 'n', 'm'];
-              let mediaIndex = 0;
-
-              return (
-                <>
-                  {performanceSetup.backgroundMedia?.videos && (
-                    <div>
-                      <div className="text-gray-400 mb-1">Videos:</div>
-                      {performanceSetup.backgroundMedia.videos.map((video, index) => (
-                        <div key={index} className="flex justify-between pl-2">
-                          <span className="truncate">Video {index + 1}</span>
-                          <span className="text-cyan-400">{mediaKeys[mediaIndex++]?.toUpperCase()}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {performanceSetup.backgroundMedia?.images && (
-                    <div>
-                      <div className="text-gray-400 mb-1 mt-2">Images:</div>
-                      {performanceSetup.backgroundMedia.images.map((image, index) => (
-                        <div key={index} className="flex justify-between pl-2">
-                          <span className="truncate">Image {index + 1}</span>
-                          <span className="text-purple-400">{mediaKeys[mediaIndex++]?.toUpperCase()}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              );
-            })()}
+        {/* ROW 2: Toolbar */}
+        <div className="bg-gray-800 p-3 pt-4 text-white mb-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold">Toolbar</h3>
+            <button
+              onClick={() => setShowEditModal(true)}
+              className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-xs font-medium transition-colors"
+            >
+              Edit
+            </button>
           </div>
         </div>
 
-        {/* Key Commands */}
-        <div className="bg-black/80 backdrop-blur-sm rounded-lg p-4 text-white overflow-y-auto max-h-64">
-          <h3 className="text-sm font-semibold mb-3">Controls:</h3>
-          <div className="text-xs space-y-1">
-            <div className="flex justify-between">
-              <span>Play/Pause Audio</span>
-              <span className="text-green-400">Space</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Quick Switch (instant)</span>
-              <span className="text-cyan-400">T,Y,U,I,O,P,G,H,J,K,L,B,N,M</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Fade Transition (BPM-synced)</span>
-              <span className="text-purple-400">Ctrl + [above keys]</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Hide Background</span>
-              <span className="text-red-400">. (period)</span>
-            </div>
-            <div className="border-t border-gray-700 my-2"></div>
-            <div className="flex justify-between">
-              <span>Layer Toggle (instant)</span>
-              <span className="text-blue-400">1,2,3,4,5,6,7,8,9,0,-,=</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Layer Fade (BPM-synced)</span>
-              <span className="text-yellow-400">Ctrl + [above numbers]</span>
-            </div>
-            <div className="border-t border-gray-700 my-2"></div>
-            {performanceSetup.transitionPresets?.map((preset, index) => (
-              <div key={index} className="flex justify-between">
-                <span>{preset.name}</span>
-                <span className="text-orange-400">
-                  {preset.keyBinding === 'ArrowUp' ? '↑' :
-                   preset.keyBinding === 'ArrowDown' ? '↓' :
-                   preset.keyBinding}
-                </span>
+        {/* ROW 3: Keyboard Shortcuts */}
+        <div className="bg-gray-800 p-3 pt-4 text-white flex-1 overflow-y-auto">
+          <h3 className="text-sm font-bold mb-2">Keyboard Shortcuts</h3>
+          <div className="text-xs grid grid-cols-2 gap-x-4 gap-y-1">
+
+            {/* Left Column - Left Hand */}
+            <div className="space-y-2">
+              <div className="text-gray-400 font-semibold mb-2">Left Hand</div>
+
+              <div className="flex justify-between">
+                <span>Toggle Shader</span>
+                <span className="text-blue-400">1-8</span>
               </div>
-            ))}
+              <div className="flex justify-between">
+                <span>Fade Shader</span>
+                <span className="text-yellow-400">Ctrl + 1-8</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Reset Shaders</span>
+                <span className="text-red-400">Esc</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Play/Pause</span>
+                <span className="text-green-400">Space</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Flash White</span>
+                <span className="text-white">W</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Strobe Mode</span>
+                <span className="text-orange-400">E</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Increase Bass</span>
+                <span className="text-yellow-300">Z</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Increase Speed</span>
+                <span className="text-cyan-300">X</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Color Shift</span>
+                <span className="text-indigo-400">C</span>
+              </div>
+            </div>
+
+            {/* Right Column - Right Hand */}
+            <div className="space-y-2">
+              <div className="text-gray-400 font-semibold mb-2">Right Hand</div>
+
+              <div className="flex justify-between">
+                <span>Switch Media</span>
+                <span className="text-cyan-400">T,Y,U,I,O,P</span>
+              </div>
+              <div className="flex justify-between">
+                <span></span>
+                <span className="text-cyan-400">G,H,J,K,L</span>
+              </div>
+              <div className="flex justify-between">
+                <span></span>
+                <span className="text-cyan-400">B,N,M</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span>Toggle Background</span>
+                <span className="text-red-400">. (period)</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span>Previous Scene</span>
+                <span className="text-blue-400">←</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Next Scene</span>
+                <span className="text-blue-400">→</span>
+              </div>
+
+              <div className="text-gray-400 font-semibold mb-1 mt-3">Custom Presets:</div>
+              <div className="flex justify-between">
+                <span>Empty</span>
+                <span className="text-gray-500">A</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Empty</span>
+                <span className="text-gray-500">S</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Empty</span>
+                <span className="text-gray-500">D</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Empty</span>
+                <span className="text-gray-500">F</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* CENTER: Performance Canvas */}
-      <div className="flex-1 relative">
+      {/* RIGHT SIDE: Visualizer (full right) */}
+      <div className="w-1/2 relative">
+        <a
+          href="/"
+          className="absolute top-2 right-2 w-10 h-10 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center text-white text-lg font-bold z-20 transition-colors cursor-pointer"
+          title="Close and return to home"
+        >
+          ×
+        </a>
         <div
           ref={containerRef}
           className="absolute inset-0 w-full h-full"
         />
       </div>
 
-      {/* RIGHT SIDE: Split Controls */}
-      <div className="w-80 flex-shrink-0 p-4 flex flex-col">
-        {/* TOP: Audio Controls */}
-        <div className="flex-1 mb-4">
-          <AudioControls
-            audioAnalyzer={audioAnalyzer}
-            availableSongs={performanceSetup.songs}
-          />
-        </div>
-
-        {/* BOTTOM: Additional Controls */}
-        <div className="h-64 bg-black/80 backdrop-blur-sm rounded-lg p-4 text-white">
-          <h3 className="text-lg font-bold mb-2">Performance Stats</h3>
-          <div className="text-xs space-y-2 text-gray-400">
-            <div>Layers: {performanceSetup.visualizerLayers.length}</div>
-            <div>Songs: {performanceSetup.songs.length}</div>
-            <div>Style: {performanceSetup.style}</div>
-          </div>
-
-          <div className="mt-4">
-            <h4 className="text-sm font-semibold mb-2">Available Songs:</h4>
-            <div className="text-xs text-gray-400 space-y-1">
-              {performanceSetup.songs.map((songId, index) => (
-                <div key={index}>• {songId}</div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Edit Performance Modal */}
+      {showEditModal && (
+        <EditPerformanceModal
+          performance={performanceSetup}
+          engine={engineRef.current}
+          onClose={() => setShowEditModal(false)}
+          onSave={() => {
+            // Refresh the page by reloading
+            window.location.reload();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -129,6 +129,203 @@ export const visualizers: Visualizer[] = [
     "description": "Animated orbs with neon glow effects"
   },
   {
+    "id": "synthwave-orbs-v2",
+    "name": "Crystal Lattice",
+    "shaderPath": "/shaders/synthwave-orbs-v2.frag",
+    "category": "particle",
+    "style": [
+      "synthwave",
+      "geometric",
+      "crystalline",
+      "lattice"
+    ],
+    "defaultSettings": {
+      "opacity": 0.7,
+      "speed": 0.8,
+      "intensity": 1,
+      "colorShift": 0.2
+    },
+    "blendMode": "add",
+    "description": "Hexagonal crystal lattice with stress wave deformations"
+  },
+  {
+    "id": "synthwave-orbs-v3",
+    "name": "Spiral Galaxy",
+    "shaderPath": "/shaders/synthwave-orbs-v3.frag",
+    "category": "particle",
+    "style": [
+      "cosmic",
+      "spiral",
+      "galaxy",
+      "space"
+    ],
+    "defaultSettings": {
+      "opacity": 0.8,
+      "speed": 0.6,
+      "intensity": 1.2,
+      "colorShift": 0.3
+    },
+    "blendMode": "add",
+    "description": "Rotating spiral galaxy with stellar formations and cosmic dust"
+  },
+  {
+    "id": "synthwave-orbs-v4",
+    "name": "Digital Rain",
+    "shaderPath": "/shaders/synthwave-orbs-v4.frag",
+    "category": "particle",
+    "style": [
+      "digital",
+      "matrix",
+      "rain",
+      "code"
+    ],
+    "defaultSettings": {
+      "opacity": 0.7,
+      "speed": 1.0,
+      "intensity": 1.0,
+      "colorShift": 0.1
+    },
+    "blendMode": "screen",
+    "description": "Matrix-style digital rain with cascading code streams"
+  },
+  {
+    "id": "synthwave-orbs-v5",
+    "name": "Fractal Bloom",
+    "shaderPath": "/shaders/synthwave-orbs-v5.frag",
+    "category": "organic",
+    "style": [
+      "fractal",
+      "organic",
+      "growth",
+      "bloom"
+    ],
+    "defaultSettings": {
+      "opacity": 0.6,
+      "speed": 0.8,
+      "intensity": 1.1,
+      "colorShift": 0.4
+    },
+    "blendMode": "screen",
+    "description": "Fractal branching system with organic growth patterns and flowering blooms"
+  },
+  {
+    "id": "synthwave-orbs-v6",
+    "name": "Particle Storm",
+    "shaderPath": "/shaders/synthwave-orbs-v6.frag",
+    "category": "particle",
+    "style": [
+      "chaotic",
+      "storm",
+      "energy",
+      "turbulent"
+    ],
+    "defaultSettings": {
+      "opacity": 0.8,
+      "speed": 1.2,
+      "intensity": 1.3,
+      "colorShift": 0.2
+    },
+    "blendMode": "add",
+    "description": "Chaotic particle storm with turbulent motion and electric arcs"
+  },
+  {
+    "id": "synthwave-orbs-v7",
+    "name": "DNA Helix",
+    "shaderPath": "/shaders/synthwave-orbs-v7.frag",
+    "category": "geometric",
+    "style": [
+      "dna",
+      "helix",
+      "genetic",
+      "biological"
+    ],
+    "defaultSettings": {
+      "opacity": 0.7,
+      "speed": 0.7,
+      "intensity": 1.0,
+      "colorShift": 0.3
+    },
+    "blendMode": "screen",
+    "description": "Double helix DNA structure with genetic base pairs and molecular reactions"
+  },
+  {
+    "id": "synthwave-orbs-v8",
+    "name": "Liquid Mercury",
+    "shaderPath": "/shaders/synthwave-orbs-v8.frag",
+    "category": "organic",
+    "style": [
+      "liquid",
+      "metallic",
+      "mercury",
+      "fluid"
+    ],
+    "defaultSettings": {
+      "opacity": 0.9,
+      "speed": 0.5,
+      "intensity": 1.1,
+      "colorShift": 0.2
+    },
+    "blendMode": "screen",
+    "description": "Liquid mercury metaballs with metallic reflections and surface tension effects"
+  },
+  {
+    "id": "synthwave-orbs-v10",
+    "name": "Synthwave Orbs v10",
+    "shaderPath": "/shaders/synthwave-orbs-v10.frag",
+    "category": "organic",
+    "style": [
+      "synthwave",
+      "orbs",
+      "neon"
+    ],
+    "defaultSettings": {
+      "opacity": 0.8,
+      "speed": 1,
+      "intensity": 1,
+      "colorShift": 0
+    },
+    "blendMode": "screen",
+    "description": "Synthwave orbs visual effect v10"
+  },
+  {
+    "id": "synthwave-orbs-v11",
+    "name": "Synthwave Orbs v11",
+    "shaderPath": "/shaders/synthwave-orbs-v11.frag",
+    "category": "organic",
+    "style": [
+      "synthwave",
+      "orbs",
+      "neon"
+    ],
+    "defaultSettings": {
+      "opacity": 0.8,
+      "speed": 1,
+      "intensity": 1,
+      "colorShift": 0
+    },
+    "blendMode": "screen",
+    "description": "Synthwave orbs visual effect v11"
+  },
+  {
+    "id": "synthwave-orbs-v12",
+    "name": "Synthwave Orbs v12",
+    "shaderPath": "/shaders/synthwave-orbs-v12.frag",
+    "category": "organic",
+    "style": [
+      "synthwave",
+      "orbs",
+      "neon"
+    ],
+    "defaultSettings": {
+      "opacity": 0.8,
+      "speed": 1,
+      "intensity": 1,
+      "colorShift": 0
+    },
+    "blendMode": "screen",
+    "description": "Synthwave orbs visual effect v12"
+  },
+  {
     "id": "concentric-orbs",
     "name": "Concentric Orbs",
     "shaderPath": "/shaders/concentric-orbs.frag",
@@ -361,6 +558,46 @@ export const visualizers: Visualizer[] = [
     "description": "Wild psychedelic bubbles with extreme motion and rapidly shifting colors"
   },
   {
+    "id": "fog",
+    "name": "Fractal Fog",
+    "shaderPath": "/shaders/fog.frag",
+    "category": "ambient",
+    "style": [
+      "fractal",
+      "fog",
+      "atmospheric",
+      "fbm"
+    ],
+    "defaultSettings": {
+      "opacity": 0.6,
+      "speed": 0.8,
+      "intensity": 1.0,
+      "colorShift": 0.2
+    },
+    "blendMode": "screen",
+    "description": "Fractal fog patterns using FBM with audio-reactive rotation and color shifts"
+  },
+  {
+    "id": "fog-masked",
+    "name": "Masked Fog",
+    "shaderPath": "/shaders/fog-masked.frag",
+    "category": "ambient",
+    "style": [
+      "fractal",
+      "fog",
+      "masked",
+      "atmospheric"
+    ],
+    "defaultSettings": {
+      "opacity": 0.8,
+      "speed": 0.6,
+      "intensity": 1.0,
+      "colorShift": 0.2
+    },
+    "blendMode": "screen",
+    "description": "Fractal fog visible through wave pattern holes"
+  },
+  {
     "id": "electric-pattern",
     "name": "Electric Grid",
     "shaderPath": "/shaders/electric-pattern.frag",
@@ -369,6 +606,106 @@ export const visualizers: Visualizer[] = [
     "defaultSettings": { "opacity": 0.9, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
     "blendMode": "screen",
     "description": "Animated electric circuit pattern with flowing impulses and audio-reactive nodes"
+  },
+  {
+    "id": "frequency-archaeology",
+    "name": "Frequency Archaeology",
+    "shaderPath": "/shaders/frequency-archaeology.frag",
+    "category": "geometric",
+    "style": ["fractal", "archaeological", "complex", "iterative"],
+    "defaultSettings": { "opacity": 0.8, "speed": 1.0, "intensity": 1.2, "colorShift": 0.0 },
+    "blendMode": "screen",
+    "description": "Complex fractal pattern generator with recursive transformations and archaeological layering effects"
+  },
+  {
+    "id": "wobble-waves",
+    "name": "Wobble Waves",
+    "shaderPath": "/shaders/wobble-waves.frag",
+    "category": "organic",
+    "style": ["waves", "wobble", "radial", "pulse"],
+    "defaultSettings": { "opacity": 0.8, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "screen",
+    "description": "Radial wave pattern with audio-reactive pulsing and wobble effects"
+  },
+  {
+    "id": "sparkle-waves",
+    "name": "Sparkle Waves",
+    "shaderPath": "/shaders/sparkle-waves.frag",
+    "category": "particle",
+    "style": ["sparkle", "waves", "concentric", "bass-reactive"],
+    "defaultSettings": { "opacity": 0.7, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "add",
+    "description": "Concentric wave machines with sparkle effects and bass-reactive wave separation"
+  },
+  {
+    "id": "diffraction-waves",
+    "name": "Diffraction Waves",
+    "shaderPath": "/shaders/diffraction-waves.frag",
+    "category": "organic",
+    "style": ["diffraction", "waves", "optical", "layered"],
+    "defaultSettings": { "opacity": 0.8, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "screen",
+    "description": "Layered diffraction wave patterns with RGB color separation and audio-reactive timing"
+  },
+  {
+    "id": "waves-with-no-ends",
+    "name": "Waves With No Ends",
+    "shaderPath": "/shaders/waves-with-no-ends.frag",
+    "category": "organic",
+    "style": ["circular", "waves", "endless", "flowing"],
+    "defaultSettings": { "opacity": 0.9, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "normal",
+    "description": "Endless circular wave patterns with complex layering and audio-reactive distortions"
+  },
+  {
+    "id": "waves-inverted-reality",
+    "name": "Inverted Reality",
+    "shaderPath": "/shaders/waves-inverted-reality.frag",
+    "category": "glitch",
+    "style": ["inverted", "chaos", "backwards", "insane"],
+    "defaultSettings": { "opacity": 0.8, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "screen",
+    "description": "REALITY FLIPPED! White screen, inverted XOR, backwards time, chaos harmonics!"
+  },
+  {
+    "id": "waves-kaleidoscope",
+    "name": "Kaleidoscope Madness",
+    "shaderPath": "/shaders/waves-kaleidoscope.frag",
+    "category": "geometric",
+    "style": ["kaleidoscope", "mirror", "symmetry", "trippy"],
+    "defaultSettings": { "opacity": 0.9, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "add",
+    "description": "Triple kaleidoscope layers with audio-reactive mirroring and RGB color madness!"
+  },
+  {
+    "id": "waves-quantum",
+    "name": "Quantum Tunneling",
+    "shaderPath": "/shaders/waves-quantum.frag",
+    "category": "glitch",
+    "style": ["quantum", "probability", "superposition", "uncertainty"],
+    "defaultSettings": { "opacity": 0.8, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "screen",
+    "description": "Quantum mechanics! Probability fields, superposition, uncertainty principle, multiple dimensions!"
+  },
+  {
+    "id": "waves-liquid-metal",
+    "name": "Liquid Metal",
+    "shaderPath": "/shaders/waves-liquid-metal.frag",
+    "category": "organic",
+    "style": ["liquid", "metal", "chrome", "flowing"],
+    "defaultSettings": { "opacity": 0.9, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "screen",
+    "description": "Molten chrome, copper, and gold! Surface tension, viscosity, metallic reflections!"
+  },
+  {
+    "id": "waves-fractal-explosion",
+    "name": "Fractal Explosion",
+    "shaderPath": "/shaders/waves-fractal-explosion.frag",
+    "category": "geometric",
+    "style": ["fractal", "explosion", "mandelbrot", "dimensional"],
+    "defaultSettings": { "opacity": 0.8, "speed": 1.0, "intensity": 1.0, "colorShift": 0.0 },
+    "blendMode": "add",
+    "description": "5D fractal explosions! Mandelbrot iterations, dimensional bleeding, shockwaves!"
   }
 ];
 

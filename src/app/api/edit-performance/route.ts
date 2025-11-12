@@ -55,12 +55,64 @@ export async function PUT(request: NextRequest) {
   }`;
 
     // Replace the old performance with the updated one
-    const performancePattern = new RegExp(
-      `\\s*\\{[^{}]*id:\\s*'${performanceId}'[^}]*(?:\\{[^}]*\\}[^}]*)*\\}`,
-      'gs'
-    );
+    // Find the performance by id and replace the entire object, handling nested arrays and objects
+    const startMarker = `id: '${performanceId}'`;
+    const startIndex = performancesContent.indexOf(startMarker);
 
-    performancesContent = performancesContent.replace(performancePattern, updatedPerformance);
+    if (startIndex === -1) {
+      return NextResponse.json(
+        { error: 'Performance not found in file' },
+        { status: 404 }
+      );
+    }
+
+    // Find the start of the performance object (go backward to find the opening brace)
+    let objectStart = startIndex;
+    while (objectStart > 0 && performancesContent[objectStart] !== '{') {
+      objectStart--;
+    }
+
+    // Find the end of the performance object by counting braces
+    let braceCount = 0;
+    let objectEnd = objectStart;
+    let inString = false;
+    let escapeNext = false;
+
+    for (let i = objectStart; i < performancesContent.length; i++) {
+      const char = performancesContent[i];
+
+      if (escapeNext) {
+        escapeNext = false;
+        continue;
+      }
+
+      if (char === '\\') {
+        escapeNext = true;
+        continue;
+      }
+
+      if (char === '"' || char === "'") {
+        inString = !inString;
+        continue;
+      }
+
+      if (!inString) {
+        if (char === '{') {
+          braceCount++;
+        } else if (char === '}') {
+          braceCount--;
+          if (braceCount === 0) {
+            objectEnd = i + 1;
+            break;
+          }
+        }
+      }
+    }
+
+    // Replace the performance object
+    const beforePerformance = performancesContent.substring(0, objectStart);
+    const afterPerformance = performancesContent.substring(objectEnd);
+    performancesContent = beforePerformance + updatedPerformance + afterPerformance;
 
     await writeFile(performancesPath, performancesContent);
 
